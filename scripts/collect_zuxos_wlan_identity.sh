@@ -88,13 +88,16 @@ for root in /vendor/lib/modules /vendor_dlkm/lib/modules /system_dlkm/lib/module
   [ -d "$root" ] || continue
   find "$root" -maxdepth 4 -type f \( -iname '*wlan*.ko' -o -iname '*qca*.ko' \) -print 2>/dev/null
 done >> "$OUT"
-for f in /vendor/lib/modules/*wlan*.ko /vendor_dlkm/lib/modules/*wlan*.ko /system_dlkm/lib/modules/*wlan*.ko /odm/lib/modules/*wlan*.ko; do
-  [ -f "$f" ] || continue
-  echo "--- module metadata: $f ---" >> "$OUT"
-  hash_file "$f" >> "$OUT"
-  if command -v strings >/dev/null 2>&1; then
-    strings "$f" 2>/dev/null | grep -iE 'QWLAN_VERSIONSTR|QWLAN_VERSION|WLAN.*[0-9]+\.[0-9]+\.[0-9]+' | head -n 20 >> "$OUT"
-  fi
+for root in /vendor/lib/modules /vendor_dlkm/lib/modules /system_dlkm/lib/modules /odm/lib/modules; do
+  [ -d "$root" ] || continue
+  find "$root" -maxdepth 4 -type f \( -iname '*wlan*.ko' -o -iname '*qca*.ko' \) -print 2>/dev/null |
+  while IFS= read -r f; do
+    echo "--- module metadata: $f ---"
+    hash_file "$f"
+    if command -v strings >/dev/null 2>&1; then
+      strings "$f" 2>/dev/null | grep -iE 'QWLAN_VERSIONSTR|QWLAN_VERSION|WLAN.*[0-9]+\.[0-9]+\.[0-9]+' | head -n 20
+    fi
+  done >> "$OUT"
 done
 
 section "FIRMWARE ASSET IDENTITIES"
