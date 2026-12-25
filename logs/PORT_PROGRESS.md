@@ -290,3 +290,45 @@ Assess the primary SM8750 AWDL reference patch at integration level and find a p
 
 ### Next action
 Search for an exact Android vendor WLAN source package or matching qcacld source release for the active ZUXOS build. If none is publicly available, the next practical route is to extract only read-only module metadata and compare the installed module's exported symbols/strings against reference source artifacts, then determine whether a clean rebuild is possible. Do not flash, replace firmware, unload/reload stock WLAN, or mutate radio state. main remains untouched.
+
+
+## 2026-12-25 — Exact live WLAN module ELF audit
+
+### Objective
+Inspect the exact active ZUXOS WLAN module uploaded by the user and resolve its binary identity and available AWDL-relevant driver symbols without changing the device.
+
+### Work performed
+- Located root-level qca_cld3_peach_v2.ko uploaded on repository main in commit cdbff47093d6845ccf9d22614ebbd1e4e94554de. The development branch port/awdl-android was not modified by the upload.
+- Fetched and decoded the full binary (20,170,464 bytes) and parsed ELF64/AArch64 metadata, section table, .modinfo, symbol table, and __versions.
+- Calculated SHA-256 independently: 0e41574c4135da55b65fe780f7303392575373f99a23f5ce918cef3e6f39fc9f, exactly matching the active module hash in the user's live KernelSU report.
+- Extracted vermagic 6.6.139-android15-8-maybe-dirty-4k SMP preempt mod_unload modversions aarch64, module dependencies, 584 modversion CRC entries, and source path strings for Qualcomm qcacld-3.0.
+- Identified monitor/management-related symbols including __wlan_hdd_cfg80211_get_monitor_mode, dp_monitor_vdev_timer_start, nbuf_tx_mgmt, send_mgmt_cmd_tlv, and cfg80211_rx_mgmt_ext.
+- Recorded the findings and limitations in the live WLAN identity report.
+
+### Files changed
+- Updated research/ZUXOS_LIVE_WLAN_IDENTITY.md.
+- Updated docs/PORTING_PLAN.md.
+- Updated this journal.
+
+### Git record
+- Repository: vkey68vn/Y700-AWDL-ZUXOS
+- Working branch: port/awdl-android
+- Binary upload remains on main; no changes were made to main by this work unit.
+- Module audit report commit: 3e158554234f109312cf97db806ddc97c8f59ac8
+- Port plan update commit: 03ba4890b7dee2c7d788a128d8141f7d3f5919f9
+
+### Checks actually performed
+- Full binary fetch and base64 decode completed.
+- ELF header, sections, module metadata, symbol table, and version table parsed.
+- SHA-256 matched the device-reported active module hash exactly.
+- No binary execution, module load/unload, radio-mode/channel change, firmware replacement, flash, partition change, Android build, or AirDrop test was performed.
+
+### Findings / blockers / unknowns
+- Uploaded module is byte-identical to the active Y700 WLAN module.
+- Its vermagic release matches the current 6.6.139 Android kernel release string.
+- The module contains monitor and management-frame plumbing, but static symbol presence does not prove arbitrary AWDL frame TX/RX, monitor-vdev behavior, channel scheduling, NDI concurrency, or STA coexistence.
+- The ELF contains 584 __versions entries; no matching Y700 Module.symvers or exact qcacld/qca-wifi-host-cmn source revision is available yet.
+- No srcversion field was found in .modinfo; exact QWLAN_VERSIONSTR and source tag remain unresolved.
+
+### Next action
+Find the matching ZUXOS Android Qualcomm WLAN source/build configuration or a trusted matching kernel Module.symvers output, then compare the reference patch's source prerequisites and ABI CRCs. Keep the stock module untouched; do not perform monitor-mode or raw-frame tests until a safe rollback plan exists. Native iPhone AirDrop on Y700 remains unverified.
