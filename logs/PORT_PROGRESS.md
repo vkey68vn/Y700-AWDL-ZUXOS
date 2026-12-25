@@ -458,3 +458,37 @@ Start implementation on the userspace side without waiting for or modifying the 
 - Userspace implementation can proceed independently of rebuilding the Qualcomm driver.
 - The exact `omdrop-owl` source commit still needs to be selected and pinned; therefore the build scaffold is not yet reproducible end-to-end.
 - Next: pin and validate the userspace source revision, execute the arm64 build, then begin Android service/APK integration. Driver patching remains gated on matching Qualcomm source/build inputs. Native iPhone AirDrop on Y700 remains unverified.
+
+
+## 2026-12-25 — Correct and pin OWL Rust source repository
+
+### Objective
+Resolve the upstream repository move and pin the actual Rust AWDL engine source required by the Android build scaffold.
+
+### Work performed
+- Found that the old `t4t5/omdrop-owl` GitHub URL redirects to a distinct Omdrop package repository; it is not the Rust workspace expected by the reference build script.
+- Located the active Rust workspace at `t4t5/owly`.
+- Pinned reviewed source commit `b611c3024924cf9fa20a048dfeaaafd3ce1e39c2`.
+- Verified that the preimage blob hashes for `crates/owly-awdl/src/frame.rs` and `crates/owly-awdl/src/node.rs` exactly match the index hashes in the Android standalone patch. This confirms the important AWDL frame/node patch is based on this exact source tree.
+- Corrected `scripts/build_awdl_userspace.sh` to clone `t4t5/owly` and use the immutable pin by default. The Qualcomm reference patches remain fetched from immutable reference commit `a2a898905e11b5d811f03465188704fbf7c881a6`.
+
+### Files changed
+- Updated `scripts/build_awdl_userspace.sh`.
+- Updated `docs/PORTING_PLAN.md`.
+- Updated this journal.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- Source-pin script correction: `3fdfb569d6ca2db7a6a15acda8c86e5d8f75ec3e`
+- Plan and journal updates are committed after this work unit.
+
+### Checks actually performed
+- Confirmed upstream commit exists and inspected its Cargo workspace repository tree.
+- Confirmed exact Git blob hashes for the AWDL frame and node source files match the Android standalone patch preimage hashes.
+- No patch was applied to a local checkout; no Rust compile, APK build, kernel build, module load, radio test, flash, or partition write is claimed.
+
+### Findings / blockers / next action
+- The Rust source pin and core AWDL patch base are now aligned, removing the prior ambiguous repository URL.
+- Next: run the build script in a Linux environment, capture patch-application results for all four patches, then resolve compile errors for Android/musl. After a reproducible userspace build, integrate the binaries into the Android service/APK.
+- Y700 Qualcomm driver integration remains a separate task; native iPhone AirDrop on Y700 remains unverified.
