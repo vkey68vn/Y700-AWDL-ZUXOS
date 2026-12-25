@@ -332,3 +332,44 @@ Inspect the exact active ZUXOS WLAN module uploaded by the user and resolve its 
 
 ### Next action
 Find the matching ZUXOS Android Qualcomm WLAN source/build configuration or a trusted matching kernel Module.symvers output, then compare the reference patch's source prerequisites and ABI CRCs. Keep the stock module untouched; do not perform monitor-mode or raw-frame tests until a safe rollback plan exists. Native iPhone AirDrop on Y700 remains unverified.
+
+
+## 2026-12-25 — Deeper monitor / NAN / NDI symbol audit
+
+### Objective
+Determine how much of the Qualcomm AWDL reference's low-level radio plumbing already exists in the exact active Y700 WLAN module.
+
+### Work performed
+- Re-read `AGENTS.md`, the current journal, porting plan, known evidence, and live module report before edits.
+- Re-parsed the uploaded ELF symbol table and filtered monitor, management-frame, Action/OUI, NAN, and NDI families.
+- Identified existing monitor-mode lifecycle, monitor RX/TX ring setup, management TX/RX, vendor Action-frame/OUI, NAN discovery/data-path, NDI creation/deletion, and STA/NDI policy symbols.
+- Distinguished these generic Qualcomm/NAN features from AWDL-specific behavior; symbol presence does not prove frame injection, monitor-vdev TX, channel scheduling, or concurrent STA/AWDL operation.
+- Corrected the vermagic interpretation: module local-version suffix `-maybe-dirty` differs from the reported live kernel's git suffix; only the 6.6.139 Android 15 4k base matches textually. The previously recorded SHA-256 equality to the live module remains the binary identity proof.
+
+### Files changed
+- Updated `research/ZUXOS_LIVE_WLAN_IDENTITY.md`.
+- Updated `research/KNOWN_EVIDENCE.md`.
+- Updated `docs/PORTING_PLAN.md`.
+- Updated this journal.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- Module report commit: `d57e90823886bd59b2f88a0d31d2c6cdca88d6b1`
+- Known evidence commit: recorded in this work unit's following commit.
+- Port plan commit: recorded in this work unit's following commit.
+- Journal commit: this work unit's final commit.
+- The binary remains uploaded on `main`; no changes were made to `main`.
+
+### Checks actually performed
+- Static ELF symbol-table inspection only; no binary execution.
+- No Android build, no module load/unload, no radio mode/channel change, no firmware replacement, no flash, no partition write, and no iPhone AirDrop test.
+
+### Findings / blockers / unknowns
+- The stock driver already has extensive monitor, management-frame, Action/OUI, NAN, and NDI support surfaces.
+- This can reduce the amount of low-level groundwork required, but exact AWDL TX/RX and coexistence patches still need source-level comparison and runtime proof.
+- NAN/NDI is not AWDL.
+- Exact qcacld/qca-wifi-host-cmn source revision, kernel build output/Module.symvers, and ABI parity remain unresolved.
+
+### Next action
+Diff the reference AWDL patches against the matching source revision if obtainable; otherwise map each patch hunk to the existing ELF symbol families and explicitly mark source-level unknowns. Obtain exact Y700 kernel Module.symvers/build metadata before considering any rebuilt module. Preserve stock module and radio state.
