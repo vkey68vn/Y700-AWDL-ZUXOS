@@ -423,3 +423,38 @@ Determine which Qualcomm radio primitives already exist in the exact active Y700
 
 ### Next action
 Locate the exact ZUXOS Android Qualcomm WLAN source package/revision and matching kernel build outputs (`Module.symvers`, generated config, toolchain and structure definitions). Then perform the source hunk and CRC/ABI comparison before any implementation or runtime radio test. Preserve the stock module and radio state; `main` remains untouched.
+
+
+## 2026-12-25 — AWDL userspace build scaffold
+
+### Objective
+Start implementation on the userspace side without waiting for or modifying the Y700 WLAN kernel module.
+
+### Work performed
+- Re-read `AGENTS.md`, the architecture document, current porting plan, and progress journal before editing.
+- Inspected the primary Android Qualcomm AirDrop reference README, handoff, build layout, and its userspace build script.
+- Confirmed the reference separates the AWDL engine from kernel integration and uses `t4t5/omdrop-owl` with Android standalone patches.
+- Added `scripts/build_awdl_userspace.sh` on the development branch. It targets static arm64 musl binaries, fetches the four Android/musl userspace patches from pinned reference commit `a2a898905e11b5d811f03465188704fbf7c881a6`, checks each patch before applying it, and generates SHA-256 sums for build outputs.
+- Required an explicit immutable `OMDROP_OWL_REF` so builds cannot silently track an unpinned upstream branch.
+
+### Files created/changed
+- Added `scripts/build_awdl_userspace.sh`.
+- Updated `docs/PORTING_PLAN.md`.
+- Updated this journal.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- Build scaffold commit: `e3baaba05f7b97b5f48acbf60ae63fed2d79569a`
+- Documentation commits: recorded in the subsequent commits for this work unit.
+
+### Checks actually performed
+- Reviewed the reference build script and verified the patch filenames and target build package names against its repository layout.
+- Reviewed the new script text for explicit source pinning, patch preflight, arm64 target, and SHA-256 output.
+- The script was not executed; no Rust build, patch-application test, APK build, kernel build, or device test is claimed.
+- No Y700 module/radio state was changed, and no firmware, partition, or boot image was modified.
+
+### Findings / blockers / next action
+- Userspace implementation can proceed independently of rebuilding the Qualcomm driver.
+- The exact `omdrop-owl` source commit still needs to be selected and pinned; therefore the build scaffold is not yet reproducible end-to-end.
+- Next: pin and validate the userspace source revision, execute the arm64 build, then begin Android service/APK integration. Driver patching remains gated on matching Qualcomm source/build inputs. Native iPhone AirDrop on Y700 remains unverified.
