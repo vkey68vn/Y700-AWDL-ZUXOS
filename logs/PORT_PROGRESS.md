@@ -523,3 +523,15 @@ Make the pinned userspace build executable in a clean Linux environment and reta
 - A clean CI build route now exists; the next meaningful result is the Actions run and any patch/compiler errors it reports.
 - After the first successful arm64 build, proceed with Android service/APK integration and a narrow radio backend interface.
 - Y700 driver patching remains separate and must not replace the stock module. Native iPhone AirDrop on Y700 remains unverified.
+
+
+## 2026-12-25 — First CI attempt and local shell syntax check
+
+### Results
+- GitHub Actions run `51745260790` was created for workflow `Build AWDL userspace (arm64)` and ended with conclusion `failure`.
+- The associated job `159965319413` had runner ID `0` and an empty steps array, failing before checkout/setup/build steps. The job-log endpoint returned no retained log payload. This does not establish a source, patch, or compiler failure.
+- Independently ran `bash -n` against the exact committed build-script text in a temporary local file: PASS.
+- No Rust compilation, patch application, APK build, kernel build, or device test has completed.
+
+### Next action
+Resolve why this repository's GitHub Actions job is not being assigned a runner (the run has no steps/logs), then rerun the workflow. Do not treat the current failure as a code-build result.
