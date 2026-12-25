@@ -66,3 +66,13 @@ The README's Wi-Fi 6 support claim and experiment records show this hardware/sou
 - The macOS project's proprietary firmware payloads are not committed to the repository.
 - The inspected experiment results are claims recorded by the upstream project; they are not independently reproduced by this Android port.
 - No code was copied, no device state was changed, and no Android build or iPhone test was performed during this audit.
+
+
+## Android chipset-label cross-check added — 2026-12-25
+
+A later audit of Android AWDL implementations found a naming discrepancy that must be preserved rather than papered over:
+- `Th0rgal/qualcomm-airdrop` describes an SM8750 / `peach_v2` device as WCN7851 and reports native AirDrop with real iPhones.
+- Other Android `peach_v2` references and OPAirDrop documentation identify the same driver family as WCN7861, while distinguishing `17cb:110e` (peach) from `17cb:1107` (kiwi / WCN785x family).
+- A separate OnePlus/SM8750 tooling repository also labels `peach_v2` as WCN7851, but reports a monitor TX path that did not radiate on its tested firmware.
+
+This does not invalidate the board-source observations above, but it means the marketing part number is not yet independently settled for the Y700 unit. For Android porting, treat **SM8750 + actual WLAN PCI ID + `qca_cld3_peach_v2`/modalias + firmware identity** as the reliable matching tuple. The board tree's WCN7851 label remains a board-source finding, not a substitute for live Android identification.
