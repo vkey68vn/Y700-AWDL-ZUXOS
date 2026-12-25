@@ -196,3 +196,49 @@ Prepare one minimal, root-read-only inventory to identify the WLAN module, drive
 
 ### Next action
 If needed, copy the script to `/sdcard/Download/collect_zuxos_wlan_identity.sh` and run `su -c 'sh /sdcard/Download/collect_zuxos_wlan_identity.sh'` once. Share `/sdcard/Download/y700-zuxos-wlan-identity.txt` after reviewing it. No other audit or radio test is requested at this stage.
+
+
+## 2026-12-25 — Live ZUXOS WLAN identity resolved
+
+### Objective
+Use the user's one-time read-only KernelSU report to identify the exact active ZUXOS WLAN driver, PCI identity, firmware family, and update the source-compatibility gate.
+
+### Work performed
+- Parsed the user-supplied report from ZUXOS build `TB322FC_ZUXOS_2.5.10.031_261126`, Android 17, kernel `6.6.139-android15-8-g5d4cdf2ffe45-ab16023396-4k`.
+- Confirmed `wlan0` PCI device `17cb:110e`, bound to `cnss_pci`.
+- Confirmed loaded module `qca_cld3_peach_v2` and recorded its installed module SHA-256.
+- Confirmed firmware family under `/vendor/firmware_mnt/image/peach/` and recorded hashes for `amss20.bin`, `phy_ucode20.elf`, `aux_ucode20.elf`, `bdwlan.elf`, and `regdb.bin`.
+- Matched the live module/firmware family to the primary SM8750 Android AWDL reference at the driver-family level.
+- Corrected the plan: the live WLAN identity collection gate is complete; source revision/KMI and actual frame capability remain open.
+- Did not request another broad device audit.
+
+### Files added/changed
+- Added `research/ZUXOS_LIVE_WLAN_IDENTITY.md`.
+- Updated `docs/PORTING_PLAN.md`.
+- Updated `research/KNOWN_EVIDENCE.md`.
+- Updated this journal.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- Identity report commit: `9cbd21de35cc68b87b08bfee1ab1d1b8cb995b0e`
+- Port plan commit: `e7d5407dae96fb88a864882fe654aa4514153958`
+- Known evidence commit: `1046523ab9d173501152794f8f7eacee3d2f4ca0`
+
+### Checks actually performed
+- Parsed the full user-supplied read-only identity report.
+- Confirmed the report itself states no interface, channel, module, firmware, or partition state was changed.
+- Recorded exact PCI ID, bound driver, loaded module name/path/hash, kernel/build fingerprint, and firmware hashes.
+- No device-side command was run by the assistant.
+- No module was loaded/unloaded, no radio mode/channel changed, no firmware/partition modified, no Android build, and no AirDrop test was performed.
+
+### Findings / blockers / unknowns
+- Current ZUXOS WLAN tuple is definitively `PCI 17cb:110e + cnss_pci + qca_cld3_peach_v2 + peach firmware`.
+- This is a direct driver-family/firmware-family match to the primary SM8750 Android AWDL reference.
+- It does not establish patch ABI compatibility: current kernel 6.6.139 differs from reference test kernel 6.6.46.
+- Module `vermagic`, `srcversion`, embedded `QWLAN_VERSIONSTR`, qcacld/qca-wifi-host-cmn source base, KMI/config, and exact reference patch base are still unknown.
+- Monitor RX/TX, raw AWDL Action/QoS TX, NDI concurrency, channel scheduling, and STA coexistence have not been tested on Y700.
+- Native iPhone AirDrop on Y700 remains unverified.
+
+### Next action
+Inspect the primary reference repository's exact source commits and patch prerequisites; locate matching Lenovo/ZUXOS kernel/vendor source or package metadata; derive a source-level compatibility matrix and patch plan. Do not use the reference prebuilt module or run radio mutations. `main` remains untouched.
