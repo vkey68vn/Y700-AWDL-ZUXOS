@@ -116,3 +116,18 @@ The uploaded active `qca_cld3_peach_v2.ko` ELF symbol table contains stock Qualc
 Important limits: NAN/NDI is not AWDL; symbol presence does not prove monitor-vdev TX radiates, arbitrary AWDL Vendor Action/QoS Data TX/RX, required concurrent vdev combinations, off-channel scheduling, or STA coexistence. The symbols are largely internal/local implementation details, not a userspace API. No AWDL-specific symbol namespace was identified in the filtered names, but source comparison is needed before concluding any patch is absent.
 
 The module's vermagic is `6.6.139-android15-8-maybe-dirty-4k`; the reported running kernel string is `6.6.139-android15-8-g5d4cdf2ffe45-ab16023396-4k`. These share the base kernel/Android/4k tuple but have different local-version suffixes; do not call them exact string matches. The uploaded binary SHA-256 does match the live module hash recorded in the device report. Detailed analysis: `research/ZUXOS_LIVE_WLAN_IDENTITY.md`.
+
+
+## Y700 stock-module to AWDL patch mapping — 2026-12-25
+
+The exact user-uploaded `qca_cld3_peach_v2.ko` is byte-identical to the active module hash in the live ZUXOS report. Static ELF inspection confirms generic monitor lifecycle/RX-TX rings, management TX/RX, Action/OUI, NAN/NDI and STA/NDI policy symbol families. The primary Android AWDL patch series adds cross-layer integration around these primitives: concurrent NDI + monitor lifecycle, WMA raw AWDL TX, WMI hardware RX MAC filtering and P2P event handling, plus DP monitor RX descriptor/filter/ring coexistence.
+
+Detailed mapping: `research/Y700_REFERENCE_PATCH_MAPPING.md`.
+
+Evidence limits:
+- Existing symbols are not proof of raw AWDL Action/QoS Data TX/RX, ACK filtering, off-channel scheduling, or concurrent STA/AWDL.
+- The 584 Y700 module-version CRC entries cannot be compared to the reference's 1,209-entry ABI gate without exact matching target `Module.symvers`, source revision and generated configuration.
+- Module vermagic local suffix `-maybe-dirty` differs from the running kernel's git suffix; the SHA-256 equality proves binary identity, not compatibility of a rebuilt module.
+- Exact ZUXOS qcacld-3.0 / qca-wifi-host-cmn / fw-api source and build outputs remain the principal blocker.
+
+No Y700 radio mutation, module load/unload, Android build, or native iPhone test was performed.
