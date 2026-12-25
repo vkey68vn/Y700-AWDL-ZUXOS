@@ -373,3 +373,53 @@ Determine how much of the Qualcomm AWDL reference's low-level radio plumbing alr
 
 ### Next action
 Diff the reference AWDL patches against the matching source revision if obtainable; otherwise map each patch hunk to the existing ELF symbol families and explicitly mark source-level unknowns. Obtain exact Y700 kernel Module.symvers/build metadata before considering any rebuilt module. Preserve stock module and radio state.
+
+
+## 2026-12-25 — Y700 stock driver mapped against AWDL reference patches
+
+### Objective
+Determine which Qualcomm radio primitives already exist in the exact active Y700 WLAN binary and isolate the reference-specific integration that still requires source/ABI comparison.
+
+### Work performed
+- Re-read `AGENTS.md`, current progress journal, port plan, known evidence, live WLAN identity report and Android reference audit before editing.
+- Re-fetched and reviewed the complete primary reference patches 0001 (qcacld-3.0; 1,885 lines) and 0002 (qca-wifi-host-cmn; 159 lines), plus its HANDOFF.
+- Enumerated the patch footprint across HDD, WMA, P2P and NDI lifecycle; identified concurrent `awdlndi0` + `awdlmon0`, raw AWDL WMA TX bridge, WMI RX MAC filter/event path, and DP monitor RX descriptor/TLV/filter/ring coexistence changes.
+- Compared these requirements against the already parsed exact Y700 ELF symbol table. Confirmed generic stock symbol families for monitor lifecycle/rings, management TX/RX, Action/OUI, NAN/NDI and STA/NDI policy.
+- Classified symbol-level matches separately from unverified runtime behavior; did not claim that missing AWDL-specific names prove missing functionality.
+- Created a file-by-file/capability mapping and updated the live module report, known evidence and port plan.
+- Kept the user-uploaded binary on `main`; all new work was committed only to `port/awdl-android`.
+
+### Files created/changed
+- Added `research/Y700_REFERENCE_PATCH_MAPPING.md`.
+- Updated `research/ZUXOS_LIVE_WLAN_IDENTITY.md`.
+- Updated `research/KNOWN_EVIDENCE.md`.
+- Updated `docs/PORTING_PLAN.md`.
+- Updated this journal.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- Mapping report commit: `720a742a1343c8887274cbd6b2370de7bea3c708`
+- Live module report commit: `9be58ccde2498ae5b1d6dbfc32be5a50bab97382`
+- Known evidence commit: `8465cab13eb8a37f10431be8453bb11c32f32463`
+- Port plan commit: `ff6651e6078e772366366b253460c584dc359be6`
+- This journal update follows those commits.
+- No change was made to `main`; the uploaded binary remains in its original user-upload commit.
+
+### Checks actually performed
+- Complete reference patch files and handoff fetched and reviewed.
+- Patch file footprint and key function/API additions enumerated.
+- Compared patch requirements to the previously parsed exact Y700 ELF symbol table and module metadata.
+- Documentation changes committed on the development branch.
+- No Android source build, module execution/load/unload, radio-mode/channel change, frame injection, firmware modification, flash, partition write, or native iPhone AirDrop test was performed.
+
+### Findings / blockers / unknowns
+- The stock module already contains a substantial set of generic Qualcomm monitor, management TX/RX, Action/OUI, NAN/NDI and concurrency primitives.
+- The likely port work is concentrated in orchestration and cross-layer integration: concurrent NDI + monitor lifecycle, WMA raw AWDL TX, WMI RX MAC filter/event handling, and DP RX descriptor/filter/ring coexistence.
+- Static ELF symbols cannot prove that these paths work with AWDL frame formats or STA coexistence.
+- The 584 Y700 `__versions` entries cannot be reconciled with the reference's 1,209-entry ABI gate without exact Y700 source/build outputs and `Module.symvers`.
+- Exact ZUXOS qcacld-3.0 / qca-wifi-host-cmn / fw-api source revision, generated config and kernel build metadata remain unavailable.
+- Native iPhone AirDrop on Y700 remains untested.
+
+### Next action
+Locate the exact ZUXOS Android Qualcomm WLAN source package/revision and matching kernel build outputs (`Module.symvers`, generated config, toolchain and structure definitions). Then perform the source hunk and CRC/ABI comparison before any implementation or runtime radio test. Preserve the stock module and radio state; `main` remains untouched.
