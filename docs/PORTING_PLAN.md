@@ -15,7 +15,8 @@
 - [x] Establish SM8750 / Qualcomm WLAN board-source baseline from the upstream TB322FC source tree; exact WCN7851/WCN7861 naming remains to be reconciled against the active PCI ID.
 - [x] Identify a same-SoC Android AWDL reference with reported real-iPhone interoperability: `Th0rgal/qualcomm-airdrop` on SM8750 / `peach_v2` family.
 - [x] Identify active Android WLAN binding and firmware family: PCI 17cb:110e, cnss_pci, qca_cld3_peach_v2, peach/amss20.bin (see research/ZUXOS_LIVE_WLAN_IDENTITY.md).
-- [ ] Locate the exact ZUXOS qcacld/qca-wifi-host-cmn/fw-api source revision; no public Lenovo downstream qcacld source was found in this pass.\n- [ ] Locate the exact qcacld/qca-wifi-host-cmn source revision and build configuration for the uploaded, byte-identical active ZUXOS module. The ELF confirms qcacld-3.0 source paths and 584 modversion CRC entries, but no source tag/Module.symvers is available yet.
+- [ ] Locate the exact ZUXOS qcacld/qca-wifi-host-cmn/fw-api source revision; no public Lenovo downstream qcacld source was found in this pass.
+- [ ] Locate the exact qcacld/qca-wifi-host-cmn source revision and build configuration for the uploaded, byte-identical active ZUXOS module. The ELF confirms qcacld-3.0 source paths and 584 modversion CRC entries, but no source tag/Module.symvers is available yet.
 - [ ] Match the reference patch's source base, vendor config fragments, structure sizes, modversion CRCs, and kernel ABI/KMI to the current running kernel.
 - [ ] Map Android Wi-Fi HAL, vendor driver, firmware, and exposed nl80211/private interfaces.
 - [ ] Determine support for monitor RX, raw Action/QoS Data TX, NDI concurrency, hardware ACK filtering, channel scheduling, and normal STA coexistence.
@@ -53,7 +54,11 @@ The reference test kernel is 6.6.46; the user's recorded ZUXOS kernel is 6.6.139
 
 The saved Library `01_properties.txt` snapshot from 2026-12-22 identifies an OPlus/OnePlus software environment with underlying TB322FC attestation and a property pointing to `/vendor/lib/modules/qca_cld3_wlan.ko`. The saved `contents.xml` manifest lists a `wlan_gng` package and `peach` firmware assets. Neither artifact proves the active driver or firmware on the current ZUXOS installation. See `research/ANDROID_QUALCOMM_AWDL_REFERENCE_AUDIT.md`.
 
-The read-only KernelSU report now resolves the live ZUXOS tuple: Android 17 build ZUXOS_2.5.10.031_261126, kernel 6.6.139, PCI 17cb:110e, cnss_pci, loaded qca_cld3_peach_v2, module SHA-256 0e41574c4135da55b65fe780f7303392575373f99a23f5ce918cef3e6f39fc9f, and firmware directory /vendor/firmware_mnt/image/peach with amss20.bin SHA-256 848a2f049ccfcdf4831a3983b19e2956830d094cf62c0e257f5ded4ed31120c1. This matches the active driver/firmware family used by the primary SM8750 Android AWDL reference. See research/ZUXOS_LIVE_WLAN_IDENTITY.md.\n\nThe public TB322FC kernel source found in this pass is a Linux 7.2.x mainline-derived tree (h0cheung/tb322fc-linux-kernel, default branch v7.2.8-elden) and the ArmadaOS project builds a unified Linux 7.2.6 kernel. Their published device tree and board integration are useful hardware references, but they do not provide the Android qcacld-3.0 / qca-wifi-host-cmn vendor source required to rebuild the active ZUXOS qca_cld3_peach_v2 module. A public LKML discussion also says no downstream tree covering TB322FC was known to the researcher at that time. Treat the Android vendor WLAN source base as a blocker, not as solved by the mainline tree.\n\nThe initial unprivileged Termux report remains useful only as an Android runtime snapshot. Its permission denials do not prove radio limitations. Next, resolve the current ZUXOS driver binding, firmware and ABI using source/package inspection and, only where source evidence is unavailable, a narrowly scoped read-only KernelSU inventory. Do not unload/load modules, alter radio settings, change firmware paths, flash, or modify partitions during this gate.
+The read-only KernelSU report now resolves the live ZUXOS tuple: Android 17 build ZUXOS_2.5.10.031_261126, kernel 6.6.139, PCI 17cb:110e, cnss_pci, loaded qca_cld3_peach_v2, module SHA-256 0e41574c4135da55b65fe780f7303392575373f99a23f5ce918cef3e6f39fc9f, and firmware directory /vendor/firmware_mnt/image/peach with amss20.bin SHA-256 848a2f049ccfcdf4831a3983b19e2956830d094cf62c0e257f5ded4ed31120c1. This matches the active driver/firmware family used by the primary SM8750 Android AWDL reference. See research/ZUXOS_LIVE_WLAN_IDENTITY.md.
+
+The public TB322FC kernel source found in this pass is a Linux 7.2.x mainline-derived tree (h0cheung/tb322fc-linux-kernel, default branch v7.2.8-elden) and the ArmadaOS project builds a unified Linux 7.2.6 kernel. Their published device tree and board integration are useful hardware references, but they do not provide the Android qcacld-3.0 / qca-wifi-host-cmn vendor source required to rebuild the active ZUXOS qca_cld3_peach_v2 module. A public LKML discussion also says no downstream tree covering TB322FC was known to the researcher at that time. Treat the Android vendor WLAN source base as a blocker, not as solved by the mainline tree.
+
+The initial unprivileged Termux report remains useful only as an Android runtime snapshot. Its permission denials do not prove radio limitations. Next, resolve the current ZUXOS driver binding, firmware and ABI using source/package inspection and, only where source evidence is unavailable, a narrowly scoped read-only KernelSU inventory. Do not unload/load modules, alter radio settings, change firmware paths, flash, or modify partitions during this gate.
 
 
 ## Updated live-module binary findings — 2026-12-25
@@ -73,3 +78,24 @@ This section supersedes earlier statements above that the active module's vermag
 The uploaded active WLAN module contains pre-existing Qualcomm monitor-mode lifecycle and RX/TX ring plumbing, management TX/RX, vendor Action-frame/OUI handling, and NAN/NDI data-path/concurrency functions. Treat these as reusable implementation surfaces, not proof that AWDL is already supported. NAN/NDI is a different protocol from AWDL. The next source diff should focus on the exact additions in the Android AWDL reference: concurrent NDI + monitor vdev policy/lifecycle, raw AWDL Action/QoS Data TX bridge, WMI RX MAC filtering, monitor RX descriptor/filter/ring integration, and STA coexistence/cleanup.
 
 The uploaded module vermagic local-version suffix (`-maybe-dirty`) differs from the live kernel release suffix (`-g5d4cdf2ffe45-ab16023396`), despite sharing the 6.6.139 Android 15 4k base. The binary SHA-256 matches the live module report, but this does not establish compatibility with a separately built module. Obtain exact kernel build outputs / Module.symvers and source revision before patch/build decisions. No radio mutation or module replacement is authorized by this audit.
+
+
+## Reference patch mapping — 2026-12-25
+
+The exact active Y700 module has been mapped against the complete primary reference patches; see `research/Y700_REFERENCE_PATCH_MAPPING.md`. The stock binary already contains generic monitor lifecycle/rings, management TX/RX, Action/OUI, NAN/NDI and STA/NDI policy symbol families. The reference-specific integration still requiring source-level comparison is:
+- concurrent NDI + radiotap monitor lifecycle and safe cleanup;
+- raw AWDL Vendor Action / unassociated QoS Data WMA TX bridge;
+- WMI hardware RX MAC filter and asynchronous P2P event path;
+- DP monitor RX descriptor/TLV/filter/ring coexistence while preserving STA RX.
+
+This narrows the likely engineering work but does not prove any of those paths are absent or broken in the stock binary. Do not implement from symbol names alone.
+
+### Immediate blocker and next engineering sequence
+
+1. Find the exact ZUXOS Android qcacld-3.0, qca-wifi-host-cmn and fw-api source revision or a trusted source package matching the live module.
+2. Obtain the exact target kernel build outputs: `Module.symvers`, generated config, compiler/toolchain metadata and relevant structure definitions.
+3. Compare all 584 CRC entries in the uploaded module against the target build exports; reconcile the reference's 1,209-entry CRC and structure-size checks in the correct source/config context.
+4. Diff each reference hunk against the matching source and classify it as already present, required glue, conflicting code, or firmware-dependent.
+5. Only then prepare a removable RAM-only test module and documented recovery path. No module replacement, unload/reload, radio mode/channel change, frame injection, firmware modification or flash is authorized by this audit.
+
+The uploaded binary remains on `main`; all documentation work is confined to `port/awdl-android`.
