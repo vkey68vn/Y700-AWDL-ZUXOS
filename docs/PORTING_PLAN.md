@@ -26,7 +26,8 @@
 ## Phase 2 — AWDL userspace
 - [ ] Isolate radio I/O behind an Android adapter.
 - [ ] Select/adapt an AWDL engine after radio feasibility is established; review OWL/omdrop licensing and dependencies.
-- [ ] Build the AWDL engine for arm64-v8a.
+- [x] Build the pinned upstream AWDL userspace tools for aarch64-unknown-linux-musl in CI (artifact produced; Android runtime compatibility still unverified).
+- [ ] Validate the static binaries on Android 17 / TB322FC and integrate them into an Android service/APK.
 - [ ] Add structured, privacy-safe diagnostics.
 - [ ] Validate link establishment against a compatible Apple host.
 
@@ -128,3 +129,10 @@ The first GitHub Actions run was created for commit `5a3aeb583a231db1b838129e4a2
 
 ### Patch-compatible OWL source pin correction — 2026-12-25
 The first CI execution reached the patch stage and exposed a mixed-base issue in the reference patch series. Patch 0004's CLI hunks target the owly-cli file blobs from commit edc8ac6062b2348d6c9c1b8c1cc86b6ae121ccd8, while its AWDL node hunk targets the node blob introduced/present at 658980a647696bdc45ac92e106f83fd9234517fe. The latter commit contains all nine relevant source-file preimages used by patches 0003–0006: airdrop.rs, main.rs, staging.rs, mdns.rs, proto/mdns.rs, receiver.rs, sender.rs, frame.rs and node.rs. Therefore the build pin is moved from b611c3024924cf9fa20a048dfeaaafd3ce1e39c2 to 658980a647696bdc45ac92e106f83fd9234517fe, which is the exact patch-compatible OWL source snapshot. This is a source compatibility correction, not a rollback to an arbitrary older release. The script now defaults to the canonical https://github.com/t4t5/owly.git URL and this immutable commit. CI patch application and compilation still need to run.
+
+
+### First successful userspace CI build — 2026-12-25
+- Workflow run: 51746149036 (success), commit 61a2c1c8ef7e15e46af32810a25ed2e0d928313c.
+- All four pinned reference patches applied and the Rust release build completed for aarch64-unknown-linux-musl.
+- Uploaded artifact: awdl-userspace-aarch64-musl, artifact ID 17832941397, 10,016,987 bytes; ZIP SHA-256 1aee2aa0d930407639787e9770fab68da8836078ec6d20dfd11188c0eb692dd9. Retention through 2027-01-08.
+- Artifact contains three executable outputs (owly, owlyd, omdrop-owl) and SHA256SUMS. This is a successful Linux ARM64 musl userspace build, not an Android APK and not yet verified on the Y700. No radio driver, kernel, firmware, or device state was changed.
