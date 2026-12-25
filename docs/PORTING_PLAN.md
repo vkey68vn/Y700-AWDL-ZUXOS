@@ -124,3 +124,7 @@ Added `.github/workflows/build-awdl-userspace.yml` to build the pinned userspace
 
 ### First CI attempt — 2026-12-25
 The first GitHub Actions run was created for commit `5a3aeb583a231db1b838129e4a2e6f8f87c49726`, but failed before any job steps started (runner ID 0; empty step list). This is an infrastructure/workflow-start failure, not a compiler or patch-application result. The job log endpoint returned no retained log payload. The build remains unverified.
+
+
+### Patch-compatible OWL source pin correction — 2026-12-25
+The first CI execution reached the patch stage and exposed a mixed-base issue in the reference patch series. Patch 0004's CLI hunks target the owly-cli file blobs from commit edc8ac6062b2348d6c9c1b8c1cc86b6ae121ccd8, while its AWDL node hunk targets the node blob introduced/present at 658980a647696bdc45ac92e106f83fd9234517fe. The latter commit contains all nine relevant source-file preimages used by patches 0003–0006: airdrop.rs, main.rs, staging.rs, mdns.rs, proto/mdns.rs, receiver.rs, sender.rs, frame.rs and node.rs. Therefore the build pin is moved from b611c3024924cf9fa20a048dfeaaafd3ce1e39c2 to 658980a647696bdc45ac92e106f83fd9234517fe, which is the exact patch-compatible OWL source snapshot. This is a source compatibility correction, not a rollback to an arbitrary older release. The script now defaults to the canonical https://github.com/t4t5/owly.git URL and this immutable commit. CI patch application and compilation still need to run.
