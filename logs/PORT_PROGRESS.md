@@ -535,3 +535,43 @@ Make the pinned userspace build executable in a clean Linux environment and reta
 
 ### Next action
 Resolve why this repository's GitHub Actions job is not being assigned a runner (the run has no steps/logs), then rerun the workflow. Do not treat the current failure as a code-build result.
+
+
+## 2026-12-25 — Diagnose and correct OWL patch base mismatch
+
+### Objective
+Resolve the first real CI patch-application failure without dropping Android standalone support or blindly changing patch contents.
+
+### Work performed
+- Re-read AGENTS.md, the current porting plan, progress journal, build script, workflow and reference patch mapping before editing.
+- Retrieved the complete pinned reference patches 0003–0006 and inspected the failed 0004 hunks.
+- Queried OWL's per-file commit history and compared Git blob SHA values against every patch preimage. Found the reference series was assembled against a compatible historical source snapshot, not the later b611c302... commit used by the first run.
+- Identified OWL commit 658980a647696bdc45ac92e106f83fd9234517fe as the source snapshot whose blobs match the patch preimages for all touched files: airdrop.rs, main.rs, staging.rs, mdns.rs, proto/mdns.rs, receiver.rs, sender.rs, frame.rs, and node.rs.
+- Updated the build script to use canonical repository URL https://github.com/t4t5/owly.git and default to that immutable patch-compatible source SHA.
+- Updated the workflow's explicit source SHA to the same commit.
+- Documented the source-base correction in the porting plan.
+
+### Files changed
+- scripts/build_awdl_userspace.sh
+- .github/workflows/build-awdl-userspace.yml
+- docs/PORTING_PLAN.md
+- This journal.
+
+### Git record
+- Repository: vkey68vn/Y700-AWDL-ZUXOS
+- Branch: port/awdl-android; main untouched.
+- Script commit: 737087fba944478b06324e6a99bf2b7839b173ea
+- Workflow commit: 1e899a23d1eee133878c4fc1b0ce08536c6a761d
+- Plan and journal commits follow this entry.
+- OWL source pin: 658980a647696bdc45ac92e106f83fd9234517fe.
+
+### Checks actually performed
+- Compared full Git blob SHA values from OWL history with the abbreviated preimage hashes recorded in reference patch 0004 and the other patch files.
+- Confirmed all nine relevant patch target files match their expected preimage blobs at the selected OWL commit.
+- Confirmed the script and workflow both carry the same immutable source pin.
+- The previous CI run proved runner assignment, checkout and tool installation now work, but patch 0004 failed against the later source snapshot.
+- No successful git apply --check on the new source pin, Rust build, APK build, kernel build, device radio change or iPhone test has yet been run.
+
+### Findings / blockers / next action
+- Root cause of the patch failure is now isolated to using an OWL source revision newer than the patch series' expected file states; no patch hunk has been discarded or weakened.
+- Next: allow the push-triggered Actions run to execute against the corrected source pin. If all four patches apply, continue to the first ARM64 musl compile and fix any genuine compile errors. Do not claim a binary exists until the artifact upload succeeds.
