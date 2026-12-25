@@ -3,19 +3,20 @@
 ## Phase 0 — repository and source audit
 - [x] Create isolated development branch.
 - [x] Record target and acceptance criteria.
-- [ ] Audit the macOS project patch and experiment notes relevant to AWDL.
-- [ ] Audit OWL source, Android portability, dependencies, and license obligations.
-- [ ] Identify the exact ZUXOS Wi-Fi chipset/driver/firmware interfaces from available device and source evidence.
+- [x] Initial audit of OWL architecture, dependencies, maintenance status, and license.
+- [x] Review relevant upstream macOS AWDL/Wi-Fi/Bluetooth patch and experiment/roadmap evidence.
+- [ ] Complete a file-level audit of the AWDL-related upstream implementation and identify reusable protocol logic.
+- [ ] Identify the exact ZUXOS Wi-Fi chipset/driver/firmware interfaces from device and source evidence.
 
-## Phase 1 — radio feasibility
+## Phase 1 — radio feasibility (first engineering milestone)
 - [ ] Map Android Wi-Fi HAL, vendor driver, firmware, and exposed nl80211/private interfaces.
-- [ ] Determine support for required management/action frames, channel changes/scheduling, and concurrent infrastructure connectivity.
+- [ ] Determine support for monitor/injection or equivalent management/action-frame TX/RX, channel changes/scheduling, and concurrent infrastructure connectivity.
 - [ ] Produce a capability matrix with evidence and gaps.
 - [ ] Decide userspace-only versus KernelSU/vendor integration based on measured gaps, not assumptions.
 
 ## Phase 2 — AWDL userspace
 - [ ] Isolate radio I/O behind an Android adapter.
-- [ ] Port/build the AWDL engine for arm64-v8a.
+- [ ] Port/build the AWDL engine for arm64-v8a, subject to GPL-3.0 compliance if OWL code is used.
 - [ ] Add structured, privacy-safe diagnostics.
 - [ ] Validate link establishment against a compatible Apple host.
 
@@ -33,3 +34,6 @@
 
 ## Acceptance criteria
 A release is not called AirDrop-compatible until a real iPhone/iPad sees the Y700 in its native AirDrop picker and both directions complete with matching SHA-256 hashes. A Mac-host test alone is not sufficient.
+
+## Current decision
+Do not begin by copying OWL wholesale. Its archived GPL-3.0 code expects active monitor mode/frame injection, Linux Netlink/libpcap/libnl integration, and cannot keep a concurrent AP connection. First prove the Android Wi-Fi driver can satisfy AWDL radio requirements; then choose the smallest compliant protocol-core port.
