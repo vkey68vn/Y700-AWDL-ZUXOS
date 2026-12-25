@@ -116,3 +116,7 @@ This is a build scaffold, not a completed build. The upstream `omdrop-owl` sourc
 - Verified the exact source blobs targeted by the Android standalone patch: `crates/owly-awdl/src/frame.rs` = `95e80d79be93070fa78e6f7bc510fe691f4934f9`; `crates/owly-awdl/src/node.rs` = `48050e23b352368e86415e853be58d5c4aa48faa`. These match the patch's recorded preimage hashes, so the core AWDL patch is aligned to this source revision.
 - Updated `scripts/build_awdl_userspace.sh` to clone `t4t5/owly` and default to this immutable full commit SHA. The four reference patches remain pinned to reference commit `a2a898905e11b5d811f03465188704fbf7c881a6`.
 - This is source/patch alignment, not a successful build. Patch application and cross-compilation still need execution in a Linux ARM64 build environment.
+
+
+### CI build path — 2026-12-25
+Added `.github/workflows/build-awdl-userspace.yml` to build the pinned userspace engine on Ubuntu 24.04 and publish the arm64-musl binaries plus SHA-256 manifest as a 14-day Actions artifact. It runs on workflow dispatch or relevant branch pushes. The workflow has been committed but has not yet been executed; no build result is claimed.
