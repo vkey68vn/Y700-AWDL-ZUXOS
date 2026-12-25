@@ -99,3 +99,12 @@ This narrows the likely engineering work but does not prove any of those paths a
 5. Only then prepare a removable RAM-only test module and documented recovery path. No module replacement, unload/reload, radio mode/channel change, frame injection, firmware modification or flash is authorized by this audit.
 
 The uploaded binary remains on `main`; all documentation work is confined to `port/awdl-android`.
+
+
+## Phase 2 — userspace build scaffold started — 2026-12-25
+
+The first implementation artifact is `scripts/build_awdl_userspace.sh`. It prepares the upstream `t4t5/omdrop-owl` engine for a static `aarch64-unknown-linux-musl` build and applies the Android standalone / musl compatibility patches from the pinned Qualcomm AirDrop reference commit `a2a898905e11b5d811f03465188704fbf7c881a6`.
+
+The script deliberately requires `OMDROP_OWL_REF` to be an exact upstream commit SHA. It does not silently build a moving branch. It only builds userspace binaries and writes SHA-256 checksums; it does not build, load, or install a WLAN module, alter radio state, or flash the device.
+
+This is a build scaffold, not a completed build. The upstream `omdrop-owl` source commit has not yet been pinned, and the script has not been executed in CI or on a build host. The next implementation step is to pin a reviewed upstream source commit, validate patch applicability, and run the arm64 build. Android APK integration and the Y700 radio adapter remain separate work items.
