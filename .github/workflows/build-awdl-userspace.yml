@@ -1,0 +1,42 @@
+name: Build AWDL userspace (arm64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - port/awdl-android
+    paths:
+      - "scripts/build_awdl_userspace.sh"
+      - ".github/workflows/build-awdl-userspace.yml"
+      - "docs/PORTING_PLAN.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install cross-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm lld
+
+      - name: Build static arm64 AWDL userspace
+        env:
+          OMDROP_OWL_REF: b611c3024924cf9fa20a048dfeaaafd3ce1e39c2
+          WORK_DIR: ${{ runner.temp }}/awdl-work
+          OUT_DIR: ${{ runner.temp }}/awdl-out
+        run: bash scripts/build_awdl_userspace.sh
+
+      - name: Upload arm64 binaries and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: awdl-userspace-aarch64-musl
+          path: ${{ runner.temp }}/awdl-out/
+          if-no-files-found: error
+          retention-days: 14
