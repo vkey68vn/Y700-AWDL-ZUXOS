@@ -7,14 +7,14 @@
 - [x] Review relevant upstream macOS AWDL/Wi-Fi/Bluetooth patch and experiment/roadmap evidence.
 - [x] Audit board-specific TB322FC Wi-Fi/AWDL source, chipset identity, firmware asset pins, driver design, and experiment records.
 - [x] Audit existing Android Qualcomm AWDL implementations and identify the strongest same-platform reference.
-- [ ] Audit Android ZUXOS vendor WLAN source/configuration and identify the active Android driver interface.
+- [x] Identify the active Android ZUXOS WLAN driver interface and live PCI/firmware identity from the read-only KernelSU report.
 
 ## Phase 1 — radio feasibility (first engineering milestone)
 - [x] Prepare a read-only device-side Wi-Fi inventory collector.
 - [x] Collect an initial report from the current TB322FC ZUXOS build (unprivileged Termux pass).
 - [x] Establish SM8750 / Qualcomm WLAN board-source baseline from the upstream TB322FC source tree; exact WCN7851/WCN7861 naming remains to be reconciled against the active PCI ID.
 - [x] Identify a same-SoC Android AWDL reference with reported real-iPhone interoperability: `Th0rgal/qualcomm-airdrop` on SM8750 / `peach_v2` family.
-- [ ] Identify the active Android WLAN driver binding and loaded firmware image/version on the current ZUXOS build.
+- [x] Identify active Android WLAN binding and firmware family: PCI 17cb:110e, cnss_pci, qca_cld3_peach_v2, peach/amss20.bin (see research/ZUXOS_LIVE_WLAN_IDENTITY.md).
 - [ ] Match ZUXOS qcacld/qca-wifi-host-cmn/fw-api source revision and kernel ABI/KMI to the current running kernel.
 - [ ] Map Android Wi-Fi HAL, vendor driver, firmware, and exposed nl80211/private interfaces.
 - [ ] Determine support for monitor RX, raw Action/QoS Data TX, NDI concurrency, hardware ACK filtering, channel scheduling, and normal STA coexistence.
@@ -52,4 +52,4 @@ The reference test kernel is 6.6.46; the user's recorded ZUXOS kernel is 6.6.139
 
 The saved Library `01_properties.txt` snapshot from 2026-12-22 identifies an OPlus/OnePlus software environment with underlying TB322FC attestation and a property pointing to `/vendor/lib/modules/qca_cld3_wlan.ko`. The saved `contents.xml` manifest lists a `wlan_gng` package and `peach` firmware assets. Neither artifact proves the active driver or firmware on the current ZUXOS installation. See `research/ANDROID_QUALCOMM_AWDL_REFERENCE_AUDIT.md`.
 
-The initial unprivileged Termux report remains useful only as an Android runtime snapshot. Its permission denials do not prove radio limitations. Next, resolve the current ZUXOS driver binding, firmware and ABI using source/package inspection and, only where source evidence is unavailable, a narrowly scoped read-only KernelSU inventory. Do not unload/load modules, alter radio settings, change firmware paths, flash, or modify partitions during this gate.
+The read-only KernelSU report now resolves the live ZUXOS tuple: Android 17 build ZUXOS_2.5.10.031_261126, kernel 6.6.139, PCI 17cb:110e, cnss_pci, loaded qca_cld3_peach_v2, module SHA-256 0e41574c4135da55b65fe780f7303392575373f99a23f5ce918cef3e6f39fc9f, and firmware directory /vendor/firmware_mnt/image/peach with amss20.bin SHA-256 848a2f049ccfcdf4831a3983b19e2956830d094cf62c0e257f5ded4ed31120c1. This matches the active driver/firmware family used by the primary SM8750 Android AWDL reference. See research/ZUXOS_LIVE_WLAN_IDENTITY.md.\n\nThe initial unprivileged Termux report remains useful only as an Android runtime snapshot. Its permission denials do not prove radio limitations. Next, resolve the current ZUXOS driver binding, firmware and ABI using source/package inspection and, only where source evidence is unavailable, a narrowly scoped read-only KernelSU inventory. Do not unload/load modules, alter radio settings, change firmware paths, flash, or modify partitions during this gate.
