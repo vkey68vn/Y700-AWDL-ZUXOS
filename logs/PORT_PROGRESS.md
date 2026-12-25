@@ -451,7 +451,7 @@ Start implementation on the userspace side without waiting for or modifying the 
 ### Checks actually performed
 - Reviewed the reference build script and verified the patch filenames and target build package names against its repository layout.
 - Reviewed the new script text for explicit source pinning, patch preflight, arm64 target, and SHA-256 output.
-- The script was not executed; no Rust build, patch-application test, APK build, kernel build, or device test is claimed.
+- Ran `bash -n scripts/build_awdl_userspace.sh` in an isolated shell check: PASS. The script itself was not executed; no Rust build, network patch-application test, APK build, kernel build, or device test is claimed.
 - No Y700 module/radio state was changed, and no firmware, partition, or boot image was modified.
 
 ### Findings / blockers / next action
