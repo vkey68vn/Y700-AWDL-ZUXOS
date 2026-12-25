@@ -108,3 +108,11 @@ The first implementation artifact is `scripts/build_awdl_userspace.sh`. It prepa
 The script deliberately requires `OMDROP_OWL_REF` to be an exact upstream commit SHA. It does not silently build a moving branch. It only builds userspace binaries and writes SHA-256 checksums; it does not build, load, or install a WLAN module, alter radio state, or flash the device.
 
 This is a build scaffold, not a completed build. The upstream `omdrop-owl` source commit has not yet been pinned, and the script has not been executed in CI or on a build host. The next implementation step is to pin a reviewed upstream source commit, validate patch applicability, and run the arm64 build. Android APK integration and the Y700 radio adapter remain separate work items.
+
+
+### Userspace source pin (2026-12-25)
+- The OWL Rust workspace is now hosted at `t4t5/owly`; the former `t4t5/omdrop-owl` URL redirects to the separate Omdrop package repository and is not the Rust workspace.
+- Pinned source: `t4t5/owly` commit `b611c3024924cf9fa20a048dfeaaafd3ce1e39c2`.
+- Verified the exact source blobs targeted by the Android standalone patch: `crates/owly-awdl/src/frame.rs` = `95e80d79be93070fa78e6f7bc510fe691f4934f9`; `crates/owly-awdl/src/node.rs` = `48050e23b352368e86415e853be58d5c4aa48faa`. These match the patch's recorded preimage hashes, so the core AWDL patch is aligned to this source revision.
+- Updated `scripts/build_awdl_userspace.sh` to clone `t4t5/owly` and default to this immutable full commit SHA. The four reference patches remain pinned to reference commit `a2a898905e11b5d811f03465188704fbf7c881a6`.
+- This is source/patch alignment, not a successful build. Patch application and cross-compilation still need execution in a Linux ARM64 build environment.
