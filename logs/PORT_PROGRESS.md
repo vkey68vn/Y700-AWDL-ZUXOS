@@ -627,3 +627,37 @@ Run the corrected pinned OWL source and reference patch series through GitHub Ac
   - owly-aarch64-musl: 3e2449e1b502f27bbcb9b5c3391bc690a731c03418b13608b9fe89157e9aa5f5
   - owlyd-aarch64-musl: 116e369909bee66439c60a7014158cd9bfabdb7b8deacaf5ef50e4191b9767de
 - No execution test was performed on Android. Static Linux-musl ELF metadata does not prove Android compatibility.
+
+
+## 2026-12-25 — Prepare safe Android binary execution smoke test
+
+### Objective
+Establish whether the built static ARM64 musl tools can start on the actual Android 17 / TB322FC runtime before packaging or attempting radio operations.
+
+### Work performed
+- Added scripts/smoke_test_android_userspace.sh. It checks aarch64, validates the three executable hashes against SHA256SUMS, then invokes only owly --help, owly standalone --help and owlyd --help.
+- Added docs/ANDROID_USERSPACE_SMOKE_TEST.md with artifact extraction and ADB/KernelSU invocation instructions.
+- Explicitly excluded starting owlyd or the standalone AWDL engine, creating TAP/monitor interfaces, changing routes/channels, loading modules, or transmitting frames.
+- Ran POSIX shell syntax validation with sh -n against the exact script content: PASS.
+
+### Files changed
+- scripts/smoke_test_android_userspace.sh
+- docs/ANDROID_USERSPACE_SMOKE_TEST.md
+- docs/PORTING_PLAN.md
+- This journal.
+
+### Git record
+- Repository: vkey68vn/Y700-AWDL-ZUXOS
+- Branch: port/awdl-android; main untouched.
+- Smoke-test script commit: 750a237935a9aca82cf36255295ba3858a1f80c6.
+- Test guide commit: 9a0f59070d6277bfc750e1ce2503ecf6f3a10a3e.
+- Plan and journal commits follow this entry.
+
+### Checks actually performed
+- POSIX shell syntax check (sh -n): PASS.
+- No execution on the physical Y700 has been performed; this is only a prepared smoke test.
+- No APK was built. No radio interface, route, channel, driver, firmware, kernel, partition or device state was changed.
+
+### Findings / blockers / next action
+- The userspace artifact is integrity-checked and the device-side execution test is now narrowly scoped and safe.
+- Next: run the documented smoke test once on TB322FC. If CLI startup passes, proceed to Android service/APK packaging design; actual radio start remains blocked on exact ZUXOS qcacld/qca-wifi-host-cmn source and ABI reconciliation.
