@@ -120,3 +120,7 @@ This is a build scaffold, not a completed build. The upstream `omdrop-owl` sourc
 
 ### CI build path — 2026-12-25
 Added `.github/workflows/build-awdl-userspace.yml` to build the pinned userspace engine on Ubuntu 24.04 and publish the arm64-musl binaries plus SHA-256 manifest as a 14-day Actions artifact. It runs on workflow dispatch or relevant branch pushes. The workflow has been committed but has not yet been executed; no build result is claimed.
+
+
+### First CI attempt — 2026-12-25
+The first GitHub Actions run was created for commit `5a3aeb583a231db1b838129e4a2e6f8f87c49726`, but failed before any job steps started (runner ID 0; empty step list). This is an infrastructure/workflow-start failure, not a compiler or patch-application result. The job log endpoint returned no retained log payload. The build remains unverified.
