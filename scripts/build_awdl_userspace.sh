@@ -6,9 +6,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_DIR="${WORK_DIR:-$ROOT/.work/awdl-userspace}"
 OUT_DIR="${OUT_DIR:-$ROOT/out/awdl-userspace}"
-UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/t4t5/omdrop-owl.git}"
+UPSTREAM_REPO="${UPSTREAM_REPO:-https://github.com/t4t5/owly.git}"
 # Require an immutable upstream commit. Do not silently build an unpinned HEAD.
-: "${OMDROP_OWL_REF:?Set OMDROP_OWL_REF to an exact upstream omdrop-owl commit SHA}"
+OMDROP_OWL_REF="${OMDROP_OWL_REF:-658980a647696bdc45ac92e106f83fd9234517fe}"
 
 REFERENCE_COMMIT="a2a898905e11b5d811f03465188704fbf7c881a6"
 REFERENCE_RAW="https://raw.githubusercontent.com/Th0rgal/qualcomm-airdrop/${REFERENCE_COMMIT}/patches"
@@ -67,4 +67,4 @@ done
 )
 printf '\nBuilt userspace artifacts in %s\n' "$OUT_DIR"
 printf 'Reference patches pinned to %s\n' "$REFERENCE_COMMIT"
-printf 'omdrop-owl source pinned to %s\n' "$OMDROP_OWL_REF"
+printf 'owly source pinned to %s\n' "$OMDROP_OWL_REF"
