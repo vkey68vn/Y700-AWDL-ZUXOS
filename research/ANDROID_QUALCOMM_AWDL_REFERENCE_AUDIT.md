@@ -83,3 +83,30 @@ Perform a narrow, read-only inventory against the **currently installed ZUXOS** 
 - relevant source/build tag or vendor source package availability.
 
 No module unload/load, monitor-mode switch, channel change, packet injection, firmware replacement, flashing, or partition write is part of this gate.
+
+
+## Deeper primary-reference handoff and patch review — 2026-12-25
+
+The primary reference's current handoff identifies its verified device as Motorola Razr 60 Ultra / SM8750 / WCN7851 peach_v2, Android 15 kernel 6.6.46-android15-8-gdc5d78f28e6b-ab12946690-4k. It records stock Qualcomm driver version 5.2.1.114E and a RAM-only patched module workflow. Its reported real-iPhone native AirDrop acceptance includes native discovery, bidirectional transfers, and matching SHA-256 while the normal 5 GHz STA connection remains active. These are upstream hardware-verification claims; not Y700 results.
+
+### Important implementation details from the handoff and patches
+- The driver implementation is not a small monitor-mode toggle. It adds an NDI firmware vdev, a radiotap monitor netdev, WMI TX bridging and RX MAC filtering, plus DP monitor ring/filter changes.
+- The handoff records a strict ABI-parity gate: vendor config fragments had to be merged, and key structure sizes plus 1,209 module-version CRCs had to match before the module was accepted. This demonstrates why matching only kernel major/minor or SoC is unsafe.
+- The source patch changes cross-layer HDD/DP/WMA/P2P behavior, monitor RX descriptor offsets, netdevice lifecycle, and cleanup. A partial cherry-pick can break normal STA RX or leave interfaces/resources behind.
+- Userspace owly standalone is a separate deliverable; it uses the native monitor device plus TAP and avoids assuming the standard D-Bus/Polkit/Linux desktop integration.
+- The latest upstream commit inspected is a2a898905e11b5d811f03465188704fbf7c881a6 (2026-12-18). Its message changes the reference's default AWDL channel to 6 / 2437 MHz to achieve cross-band DBS alongside 5/6 GHz STA and avoid EAPOL handshake disruption on the reference device. This is a reference-specific observation, not a channel recommendation to apply blindly to Y700.
+
+### Direct comparison against live Y700 identity
+| Dimension | Reference device | Current Y700 ZUXOS | Assessment |
+|---|---|---|---|
+| SoC family | SM8750 | SM8750 / TB322FC board source | Same family |
+| WLAN PCI | 17cb:110e peach | 17cb:110e | Exact PCI ID match |
+| WLAN module family | qca_cld3_peach_v2 | qca_cld3_peach_v2 | Exact module family match |
+| Firmware family | peach, amss20.bin | peach, amss20.bin | Exact filename/family match; hashes need direct comparison with reference artifact |
+| Kernel | 6.6.46 | 6.6.139-android15 | Different kernel build |
+| Driver version | 5.2.1.114E | Not exposed in supplied report | Unknown |
+| Module ABI/config CRC | Reference enforced exact parity | Y700 values not available | Blocking |
+| Native iPhone AirDrop | Reported pass on Razr | Not tested | Unproven |
+
+### Decision
+The hardware/PCI/module-family match is now strong enough to use the upstream patch series as the primary source port base. It is not sufficient to transplant its prebuilt .ko or apply the patch without source-base and ABI reconciliation. Next work is to map the exact patch prerequisites and locate the Y700/ZUXOS qcacld and qca-wifi-host-cmn source revision/build config. Do not run the upstream load scripts or touch the radio.
