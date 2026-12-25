@@ -9,6 +9,8 @@
 - [ ] Identify the exact ZUXOS Wi-Fi chipset/driver/firmware interfaces from device and source evidence.
 
 ## Phase 1 — radio feasibility (first engineering milestone)
+- [x] Prepare a read-only device-side Wi-Fi inventory collector.
+- [ ] Collect the report from the current TB322FC ZUXOS build.
 - [ ] Map Android Wi-Fi HAL, vendor driver, firmware, and exposed nl80211/private interfaces.
 - [ ] Determine support for monitor/injection or equivalent management/action-frame TX/RX, channel changes/scheduling, and concurrent infrastructure connectivity.
 - [ ] Produce a capability matrix with evidence and gaps.
@@ -37,3 +39,5 @@ A release is not called AirDrop-compatible until a real iPhone/iPad sees the Y70
 
 ## Current decision
 Do not begin by copying OWL wholesale. Its archived GPL-3.0 code expects active monitor mode/frame injection, Linux Netlink/libpcap/libnl integration, and cannot keep a concurrent AP connection. First prove the Android Wi-Fi driver can satisfy AWDL radio requirements; then choose the smallest compliant protocol-core port.
+
+A generic Qualcomm packet-monitor vendor command, where implemented, is only a capture path that forwards selected frames to a monitor interface. It is not evidence of arbitrary frame injection or AWDL support. The actual ZUXOS driver/firmware must be inspected.
