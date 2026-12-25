@@ -156,3 +156,44 @@ Find a proven Android AWDL implementation on the same SM8750 / Qualcomm `peach_v
 
 ### Next action
 Resolve the active WLAN module, version, PCI ID/modalias, firmware identity, and source/ABI for the current ZUXOS installation using source/package inspection first. If unavailable, prepare one narrowly scoped read-only KernelSU inventory. Do not unload/load modules, change monitor mode/channel, replace firmware, flash, or modify partitions.
+
+
+## 2026-12-25 — Narrow ZUXOS WLAN identity probe prepared
+
+### Objective
+Prepare one minimal, root-read-only inventory to identify the WLAN module, driver binding, PCI ID, and firmware assets on the currently installed ZUXOS build after the unprivileged collection was blocked by permissions.
+
+### Work performed
+- Re-read the existing collector and audit guide before adding a separate probe.
+- Added `scripts/collect_zuxos_wlan_identity.sh`.
+- The probe reads selected build properties, kernel release, WLAN-related loaded modules and sysfs metadata, Qualcomm PCI IDs/modalias, installed WLAN/QCA module hashes/version strings, and `peach` firmware asset paths/hashes.
+- Explicitly excludes MAC addresses, SSIDs, IP addresses, and full dmesg/logcat.
+- Added a guide with one invocation command and the exact report path.
+- No changes were made to the original unprivileged collector.
+
+### Files added/changed
+- Added `scripts/collect_zuxos_wlan_identity.sh`.
+- Updated `docs/WIFI_AUDIT_GUIDE.md`.
+- Updated this journal.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- Initial script commit: `4b393c463aa1b4bd57e9bd922cafe99cb3620c98`
+- Script QCA-module scan fix: `d3ea37b230d9eaf422a841b07e56d5f109f75cce`
+- Guide commit: `0fc2ea0825eef848f05aef8a1ae9fc464e441259`
+- Journal commit: pending at time of writing.
+
+### Checks actually performed
+- Reviewed the existing broad collector and guide.
+- Reviewed the new script source and corrected its module scan to include both `*wlan*.ko` and `*qca*.ko`.
+- No Android device execution or shell syntax test was performed in this environment.
+- No radio, module, firmware, kernel, or partition state was changed.
+
+### Findings / blockers / unknowns
+- The existing unprivileged Termux report cannot reveal the active module or PCI ID.
+- The saved OPlus/OnePlus Library snapshot is not the current ZUXOS runtime and cannot substitute for this identity probe.
+- Current ZUXOS module/source/firmware identity remains unknown until the one-time probe is run.
+
+### Next action
+If needed, copy the script to `/sdcard/Download/collect_zuxos_wlan_identity.sh` and run `su -c 'sh /sdcard/Download/collect_zuxos_wlan_identity.sh'` once. Share `/sdcard/Download/y700-zuxos-wlan-identity.txt` after reviewing it. No other audit or radio test is requested at this stage.
