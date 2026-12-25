@@ -492,3 +492,34 @@ Resolve the upstream repository move and pin the actual Rust AWDL engine source 
 - The Rust source pin and core AWDL patch base are now aligned, removing the prior ambiguous repository URL.
 - Next: run the build script in a Linux environment, capture patch-application results for all four patches, then resolve compile errors for Android/musl. After a reproducible userspace build, integrate the binaries into the Android service/APK.
 - Y700 Qualcomm driver integration remains a separate task; native iPhone AirDrop on Y700 remains unverified.
+
+
+## 2026-12-25 — Add reproducible CI build path
+
+### Objective
+Make the pinned userspace build executable in a clean Linux environment and retain output artifacts for subsequent Android integration.
+
+### Work performed
+- Added GitHub Actions workflow `.github/workflows/build-awdl-userspace.yml`.
+- The workflow provisions Clang/LLVM/LLD on Ubuntu 24.04, invokes the pinned arm64-musl build script with the exact OWL source commit, and uploads binaries plus SHA-256 manifest as a short-lived artifact.
+- Workflow triggers on manual dispatch and relevant development-branch changes.
+
+### Files created/changed
+- Added `.github/workflows/build-awdl-userspace.yml`.
+- Updated this journal and the porting plan.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- CI workflow commit: `5a3aeb583a231db1b838129e4a2e6f8f87c49726`
+- Plan and journal commits follow this entry.
+
+### Checks actually performed
+- Reviewed workflow YAML structure and verified its paths, pinned source SHA, build command, and artifact paths against the current script.
+- No workflow run has been started or observed yet. No build success is claimed.
+- No APK, kernel module, device state, radio, firmware, or partition was modified.
+
+### Findings / blockers / next action
+- A clean CI build route now exists; the next meaningful result is the Actions run and any patch/compiler errors it reports.
+- After the first successful arm64 build, proceed with Android service/APK integration and a narrow radio backend interface.
+- Y700 driver patching remains separate and must not replace the stock module. Native iPhone AirDrop on Y700 remains unverified.
