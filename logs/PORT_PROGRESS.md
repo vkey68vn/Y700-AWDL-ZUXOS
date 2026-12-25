@@ -73,3 +73,46 @@ Determine whether OWL can be used as the direct Android port base and identify t
 
 ### Next action
 Map the current ZUXOS Wi-Fi stack (chip/driver/firmware, Android Wi-Fi HAL, exposed interfaces, monitor/injection and channel-control capabilities). Produce a capability matrix before deciding whether an Android userspace adapter is possible or a KernelSU/vendor-level change is required. Do not flash or modify partitions.
+
+
+## 2026-12-25 — Read-only ZUXOS Wi-Fi audit tooling
+
+### Objective
+Prepare a safe way to identify the current Android Wi-Fi driver and exposed radio capabilities without changing the tablet's radio state or boot/vendor partitions.
+
+### Work performed
+- Re-read `AGENTS.md`, the progress journal, porting plan, and known-evidence notes before editing.
+- Added a Termux-compatible read-only inventory script.
+- Added a run guide and privacy warning.
+- Reviewed Android's upstream Qualcomm vendor API documentation. The documented packet-monitor command forwards configured TX/RX frame classes to an active monitor interface; it does not establish arbitrary raw frame injection or AWDL support.
+- Recorded the distinction between Linux ath12k evidence and the separate Android vendor WLAN stack.
+
+### Files added/changed
+- Added `scripts/collect_wifi_audit.sh`.
+- Added `docs/WIFI_AUDIT_GUIDE.md`.
+- Updated `research/KNOWN_EVIDENCE.md`.
+- Updated `docs/PORTING_PLAN.md`.
+- Updated `logs/PORT_PROGRESS.md`.
+
+### Git record
+- Branch: `port/awdl-android`
+- Collector commit: `7ccb4158f462a38fa5b1e3b0d5b8888e83d251c4`
+- Guide commit: `7c5be098bf5af2f923088ee62adc53f1faf00a9b`
+- Qualcomm API evidence commit: `2c253ede7e718bd6f60811f8eca7a8296beaa9a8`
+- Port-plan commit: `46b2939084bb2a171e3508ff4a60e9b99384a004`
+- This journal update is committed after the above work.
+
+### Checks actually performed
+- Re-read the project working rules and current handoff documents.
+- Reviewed Android upstream Qualcomm vendor API documentation and relevant ath12k discussion references.
+- Confirmed GitHub accepted the new collector and guide commits.
+- The script has not yet been run on the physical TB322FC. No monitor mode was enabled, no frames were transmitted, and no device settings were changed.
+
+### Findings / limitations
+- A Qualcomm packet-monitor API is not equivalent to arbitrary management/action-frame injection.
+- A generic Android API declaration does not prove that the exact ZUXOS driver/firmware implements it.
+- Linux ath12k monitor-mode status must not be conflated with Android's proprietary/vendor WLAN stack.
+- Device-specific driver, firmware, channel scheduling, and concurrency capabilities remain unknown until the report is collected.
+
+### Next action
+Run `scripts/collect_wifi_audit.sh` in Termux on the TB322FC and share `/sdcard/Download/y700-awdl-wifi-audit.txt`. Review/redact local SSIDs, MAC addresses, and IP addresses before sharing. Then map actual driver capabilities and decide whether userspace-only integration is feasible.
