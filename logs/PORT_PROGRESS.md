@@ -181,6 +181,7 @@ Prepare one minimal, root-read-only inventory to identify the WLAN module, drive
 - Branch: `port/awdl-android`
 - Initial script commit: `4b393c463aa1b4bd57e9bd922cafe99cb3620c98`
 - Script QCA-module scan fix: `d3ea37b230d9eaf422a841b07e56d5f109f75cce`
+- Script report-permission fix: `746178d726be973c2d624092a74f60fc769be76d`
 - Guide commit: `0fc2ea0825eef848f05aef8a1ae9fc464e441259`
 - Journal commit: pending at time of writing.
 
