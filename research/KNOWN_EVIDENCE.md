@@ -84,3 +84,16 @@ An unprivileged Termux collection on Android 17 / kernel `6.6.139-android15-8-g5
 - Still unknown on the current ZUXOS build: exact active Android WLAN module, driver version/source tag, loaded firmware image/version, Android HAL/vendor API exposure, arbitrary management/action-frame TX/RX, NDI/monitor concurrency, channel scheduling, and AP+AWDL coexistence.
 
 No claim of working Android AWDL or iPhone AirDrop interoperability on the Y700 is made at this stage.
+
+
+## Live ZUXOS WLAN identity — 2026-12-25
+
+Detailed report: `research/ZUXOS_LIVE_WLAN_IDENTITY.md`.
+
+The user's read-only KernelSU report from the installed ZUXOS 2.5.10.031 build (Android 17, kernel 6.6.139) establishes:
+- `wlan0` is PCI `17cb:110e`, modalias `pci:v000017CBd0000110E...`, bound to `cnss_pci`.
+- Active loaded module is `qca_cld3_peach_v2`; module file `/vendor_dlkm/lib/modules/qca_cld3_peach_v2.ko`, SHA-256 `0e41574c4135da55b65fe780f7303392575373f99a23f5ce918cef3e6f39fc9f`.
+- Firmware family is `/vendor/firmware_mnt/image/peach/`; `amss20.bin` SHA-256 `848a2f049ccfcdf4831a3983b19e2956830d094cf62c0e257f5ded4ed31120c1`; `phy_ucode20.elf`, `aux_ucode20.elf`, `bdwlan.elf`, and `regdb.bin` hashes are recorded in the detailed report.
+- This is a direct active driver-family/firmware-family match to the primary SM8750 Android AWDL reference, not merely a board-tree inference.
+
+Still unknown: module `vermagic`/source version, embedded `QWLAN_VERSIONSTR`, exact qcacld/qca-wifi-host-cmn source base and KMI, runtime monitor RX/TX, raw AWDL frame path, NDI concurrency, channel scheduling, and native iPhone compatibility. Do not treat the reference module or patch as drop-in for kernel 6.6.139.
