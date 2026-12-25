@@ -6,21 +6,25 @@
 - [x] Initial audit of OWL architecture, dependencies, maintenance status, and license.
 - [x] Review relevant upstream macOS AWDL/Wi-Fi/Bluetooth patch and experiment/roadmap evidence.
 - [x] Audit board-specific TB322FC Wi-Fi/AWDL source, chipset identity, firmware asset pins, driver design, and experiment records.
+- [x] Audit existing Android Qualcomm AWDL implementations and identify the strongest same-platform reference.
 - [ ] Audit Android ZUXOS vendor WLAN source/configuration and identify the active Android driver interface.
 
 ## Phase 1 — radio feasibility (first engineering milestone)
 - [x] Prepare a read-only device-side Wi-Fi inventory collector.
 - [x] Collect an initial report from the current TB322FC ZUXOS build (unprivileged Termux pass).
-- [x] Establish WCN7851 as the board-source chipset baseline from the upstream TB322FC source tree.
-- [ ] Identify the active Android WLAN driver binding and loaded firmware image/version.
+- [x] Establish SM8750 / Qualcomm WLAN board-source baseline from the upstream TB322FC source tree; exact WCN7851/WCN7861 naming remains to be reconciled against the active PCI ID.
+- [x] Identify a same-SoC Android AWDL reference with reported real-iPhone interoperability: `Th0rgal/qualcomm-airdrop` on SM8750 / `peach_v2` family.
+- [ ] Identify the active Android WLAN driver binding and loaded firmware image/version on the current ZUXOS build.
+- [ ] Match ZUXOS qcacld/qca-wifi-host-cmn/fw-api source revision and kernel ABI/KMI to the current running kernel.
 - [ ] Map Android Wi-Fi HAL, vendor driver, firmware, and exposed nl80211/private interfaces.
-- [ ] Determine support for monitor/injection or equivalent management/action-frame TX/RX, channel changes/scheduling, and concurrent infrastructure connectivity.
+- [ ] Determine support for monitor RX, raw Action/QoS Data TX, NDI concurrency, hardware ACK filtering, channel scheduling, and normal STA coexistence.
 - [ ] Produce a capability matrix with Android-specific evidence and gaps.
 - [ ] Decide userspace-only versus KernelSU/vendor integration based on measured gaps, not assumptions.
 
 ## Phase 2 — AWDL userspace
 - [ ] Isolate radio I/O behind an Android adapter.
-- [ ] Port/build the AWDL engine for arm64-v8a, subject to GPL-3.0 compliance if OWL code is used.
+- [ ] Select/adapt an AWDL engine after radio feasibility is established; review OWL/omdrop licensing and dependencies.
+- [ ] Build the AWDL engine for arm64-v8a.
 - [ ] Add structured, privacy-safe diagnostics.
 - [ ] Validate link establishment against a compatible Apple host.
 
@@ -40,6 +44,12 @@
 A release is not called AirDrop-compatible until a real iPhone/iPad sees the Y700 in its native AirDrop picker and both directions complete with matching SHA-256 hashes. A Mac-host test alone is not sufficient.
 
 ## Current decision
-The upstream TB322FC source tree identifies the target Wi-Fi chipset as Qualcomm WCN7851 and documents a working macOS Wi-Fi/AWDL implementation on this hardware. The remaining unknown is the installed Android ZUXOS driver/firmware interface, not the board's general chipset identity. The upstream UniXNU/macOS driver uses platform-specific PCIe, DMA, SMMU, WMI/HTT, and firmware handling; it is not an Android kernel module or APK and must not be transplanted wholesale.
+The upstream TB322FC source tree identifies the target as SM8750 / elden and labels its WLAN component WCN7851; the exact marketing part number still needs confirmation from the live PCI ID because Android references disagree on WCN7851 versus WCN7861 naming for related `peach_v2` platforms.
 
-The initial unprivileged Termux report remains useful only as an Android runtime snapshot. Its permission denials and missing `iw` do not prove that the radio lacks capabilities. Inspect Android vendor source/configuration and firmware package first. Use a narrowly scoped read-only KernelSU probe only for facts that cannot be established from source/package evidence. Do not change radio settings, load modules, flash, or modify partitions.
+A strong Android implementation reference now exists: `Th0rgal/qualcomm-airdrop` reports bidirectional native AirDrop with iPhone Air and iPhone 13 mini on an SM8750 Android 15 device using the Qualcomm `qca_cld3_peach_v2` driver family. Its design patches `qcacld-3.0` and `qca-wifi-host-cmn` to create concurrent NDI/monitor paths, route raw AWDL Action/QoS Data frames, and use WMI hardware RX filtering, while a userspace AWDL engine handles the protocol. This is a same-SoC/driver-family reference, not a drop-in binary or a verified Y700 port.
+
+The reference test kernel is 6.6.46; the user's recorded ZUXOS kernel is 6.6.139-android15. ABI/KMI, config fragments, source tag, firmware and unload lifecycle must be matched exactly. A separate SM8750/peach_v2 monitor tooling report says its firmware did not radiate monitor-vdev TX and that runtime driver unload could hang. This conflicting evidence makes exact ZUXOS source/firmware identification mandatory before attempting any module change.
+
+The saved Library `01_properties.txt` snapshot from 2026-12-22 identifies an OPlus/OnePlus software environment with underlying TB322FC attestation and a property pointing to `/vendor/lib/modules/qca_cld3_wlan.ko`. The saved `contents.xml` manifest lists a `wlan_gng` package and `peach` firmware assets. Neither artifact proves the active driver or firmware on the current ZUXOS installation. See `research/ANDROID_QUALCOMM_AWDL_REFERENCE_AUDIT.md`.
+
+The initial unprivileged Termux report remains useful only as an Android runtime snapshot. Its permission denials do not prove radio limitations. Next, resolve the current ZUXOS driver binding, firmware and ABI using source/package inspection and, only where source evidence is unavailable, a narrowly scoped read-only KernelSU inventory. Do not unload/load modules, alter radio settings, change firmware paths, flash, or modify partitions during this gate.
