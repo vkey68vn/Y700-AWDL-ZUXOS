@@ -138,7 +138,6 @@ Find a proven Android AWDL implementation on the same SM8750 / Qualcomm `peach_v
 - Port plan commit: `30cc903b97304cf0102799fa17a02aefc6545802`
 - Known evidence commit: `4b5a83722d498ab27bf93f4834b607a978ea661e`
 - Upstream source audit caveat commit: `54ecee3fd0348795926ba74806fb5efc4c9a0cbe`
-- Journal commit: pending at time of writing.
 
 ### Checks actually performed
 - Inspected upstream GitHub documentation and patch source for the same SM8750 / `peach_v2` family.
