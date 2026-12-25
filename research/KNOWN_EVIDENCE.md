@@ -23,6 +23,15 @@ Repository: https://github.com/seemoo-lab/owl
 - Implication: do not copy/build the complete Linux daemon unchanged on Android. Treat the protocol core as a candidate for a controlled port, and design a new Android radio/network adapter only after proving the ZUXOS driver can provide the required frame and channel operations.
 - Licensing gate: any code copied or derived from OWL must comply with GPL-3.0. Keep it isolated and do not assume it can be combined into a differently licensed closed component.
 
+## Qualcomm Android WLAN API evidence
+Android's upstream Qualcomm vendor header documents `QCA_NL80211_VENDOR_SUBCMD_SET_MONITOR_MODE`. Its described purpose is to forward configured TX/RX frame categories from the client interface to an active monitor interface for packet capture. The same documentation explicitly leaves actual frame forwarding dependent on the WLAN driver/firmware/hardware design. This is not proof of raw frame injection, arbitrary AWDL action-frame transmission, or AWDL channel scheduling.
+- Reference: https://android.googlesource.com/platform/external/wpa_supplicant_8/+/master/src/common/qca-vendor.h (monitor command documentation around lines 917–938).
+- The existence of a generic Qualcomm vendor API does not prove the specific TB322FC ZUXOS build implements or exposes it.
+
+Linux ath12k discussion for WCN7851/QCN9274 reported monitor-mode operation as unsupported at that time; later WCN7850 patch discussion is separate evidence and must not be assumed to apply to the Android vendor WLAN stack. Linux ath12k and Qualcomm's Android vendor driver are distinct software stacks.
+- Reference: https://lists.infradead.org/pipermail/ath12k/2024-August/003581.html
+- Reference: https://lists.infradead.org/pipermail/ath12k/2025-April/006768.html
+
 ## Device target
 - Lenovo Legion Y700 Gen 4
 - Model: TB322FC
@@ -31,7 +40,7 @@ Repository: https://github.com/seemoo-lab/owl
 
 ## Explicit unknowns
 - Exact Wi-Fi driver/firmware interface exposed by the current ZUXOS build.
-- Whether the driver permits the management/action-frame and channel scheduling behavior AWDL requires.
+- Whether the driver permits the management/action-frame TX/RX and channel scheduling behavior AWDL requires.
 - Whether BLE discovery and AirDrop session/authentication can be implemented compatibly on Android.
 - Whether a kernel/vendor change is necessary.
 
