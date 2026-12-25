@@ -150,3 +150,18 @@ The ELF reports `6.6.139-android15-8-maybe-dirty-4k`; the live kernel string pre
 2. Identify which reference additions are absent from this stock binary: NDI/monitor coexistence policy, AWDL raw TX bridge, WMI RX MAC filter, monitor RX descriptor/filter/ring changes, and lifecycle/cleanup changes.
 3. Obtain the Y700 kernel build outputs or a matching `Module.symvers` and compare the 584 CRC entries; do not infer ABI compatibility from the common 6.6.139 base.
 4. Keep all device testing read-only until a recovery/rollback plan is documented. No module load/unload, radio change, firmware modification, or flash was performed in this audit.
+
+
+## Reference patch-to-stock-module mapping — 2026-12-25
+
+A focused source-level footprint review was performed against the primary reference patches:
+- `Th0rgal/qualcomm-airdrop/patches/0001-qcacld-3.0-sm8750-concurrent-awdl.patch` (1,885 lines; HDD, WMA, P2P and NDI integration).
+- `Th0rgal/qualcomm-airdrop/patches/0002-qca-wifi-host-cmn-peach-awdl-mon-coexist.patch` (159 lines; monitor RX descriptor, TLV/filter and ring coexistence).
+
+The Y700 binary already contains generic monitor lifecycle/ring, management TX/RX, vendor Action/OUI, NAN/NDI and STA/NDI policy symbol families. The reference-specific work is primarily the integration layer: concurrent `awdlndi0` + `awdlmon0` lifecycle, WMA raw AWDL TX bridge, WMI RX MAC filter and asynchronous event handling, and DP RX filter/descriptor coexistence while preserving STA RX.
+
+Detailed file-by-file and capability mapping: `research/Y700_REFERENCE_PATCH_MAPPING.md`.
+
+This is a static symbol-to-patch mapping only. It does not prove those reference changes are absent from the stock binary, nor that the corresponding generic primitives operate as required at runtime. Exact source diff remains blocked by missing ZUXOS qcacld/qca-wifi-host-cmn/fw-api source and matching build outputs. The module has 584 `__versions` entries; the reference's 1,209-entry CRC gate cannot be meaningfully compared without the exact target `Module.symvers` and source/config context.
+
+No module load/unload, radio mode/channel change, frame injection, firmware change, flash, or iPhone AirDrop test was performed.
