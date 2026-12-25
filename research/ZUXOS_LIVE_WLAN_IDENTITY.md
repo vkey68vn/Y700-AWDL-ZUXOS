@@ -122,3 +122,31 @@ These establish that this build contains monitor-mode and management-frame plumb
 
 ### Next action
 Locate the exact ZUXOS qcacld/qca-wifi-host-cmn source and build configuration, or obtain a trusted matching Module.symvers/kernel build output. Then compare reference patch prerequisites and ABI CRCs. Separately, plan a controlled, read-only capability test for monitor RX/TX and STA coexistence only after a safe recovery/rollback design exists.
+
+
+## Deeper monitor / NAN / NDI symbol audit — 2026-12-25
+
+The full ELF symbol table was filtered for monitor, management-frame, Action-frame, NAN, and NDI paths. This reveals a richer stock driver baseline than the initial small symbol sample.
+
+### Confirmed symbol families in this binary
+- Monitor control and lifecycle: `wlan_hdd_cfg80211_set_monitor_mode`, `wlan_hdd_cfg80211_get_monitor_mode`, `hdd_open_adapters_for_monitor_mode`, `hdd_monitor_mode_vdev_status`, `dp_vdev_set_monitor_mode`, `dp_reset_monitor_mode`, `dp_monitor_soc_init`.
+- Monitor datapath/rings: `dp_vdev_set_monitor_mode_buf_rings`, `dp_vdev_set_monitor_mode_rings`, `dp_vdev_set_monitor_mode_buf_rings_rx_2_0`, `dp_vdev_set_monitor_mode_buf_rings_tx_2_0`, `dp_print_pdev_tx_monitor_stats_2_0`, `dp_config_enh_tx_monitor_2_0`, and monitor ring configuration objects.
+- Management TX/RX: `nbuf_tx_mgmt`, `wma_mgmt_unified_cmd_send`, `send_mgmt_cmd_tlv`, `wma_mgmt_tx_completion_handler`, `wma_mgmt_rx_process`, `tgt_mgmt_txrx_rx_frame_handler`, `mgmt_txrx_rx_handler`, `cfg80211_rx_mgmt_ext`, and `cfg80211_mgmt_tx_status_ext`.
+- NAN/NDI: `wlan_hdd_cfg80211_start_nan`, `wlan_hdd_cfg80211_add_nan_func`, `nan_ndp_initiator_req_tlv`, `nan_ndp_responder_req_tlv`, `target_if_nan_datapath_req`, `os_if_nan_process_ndi_create`, `hdd_close_ndi`, `wma_add_sta_ndi_mode`, `wma_delete_sta_req_ndi_mode`, and STA/NDI concurrency policy helpers.
+- Action-frame/OUI plumbing: `drv_cmd_send_action_frame`, `hdd_sendactionframe`, `action_oui_send`, `tgt_action_oui_send`, `ucfg_action_oui_send`, and vendor Action-frame pack/unpack helpers.
+
+### Interpretation
+This stock module already contains substantial Qualcomm monitor-mode, monitor TX/RX ring, management-frame, vendor Action-frame, NAN, and NDI infrastructure. That is a useful starting point: the port may be able to extend existing paths rather than introducing every primitive from scratch.
+
+However, NAN/NDI is not AWDL. The presence of NDI and monitor symbols does not establish that the firmware accepts the exact concurrent vdev combination required by the reference, that monitor-vdev TX radiates, that arbitrary AWDL Vendor Action and unassociated QoS Data frames can be transmitted/received, or that channel scheduling and STA coexistence work. The symbols are predominantly local implementation symbols in this monolithic module, not a public userspace ABI.
+
+No AWDL-specific symbol namespace was identified in the filtered symbol names. This is not proof that no reference-compatible code exists, because implementations can use generic paths and different names. A definitive determination requires source comparison or runtime evidence.
+
+### Important vermagic nuance
+The ELF reports `6.6.139-android15-8-maybe-dirty-4k`; the live kernel string previously reported by the user is `6.6.139-android15-8-g5d4cdf2ffe45-ab16023396-4k`. They share the 6.6.139 / Android 15 / 4k base, but the local-version suffixes are not textually identical. Do not describe this as an exact vermagic string match. The exact binary SHA-256 match to the installed module is the stronger identity proof; module-load compatibility with another build must still be assessed against the target kernel's ABI/KMI.
+
+### Next engineering gate
+1. Compare the reference patches against the available symbols and, preferably, the exact source revision that produced this module.
+2. Identify which reference additions are absent from this stock binary: NDI/monitor coexistence policy, AWDL raw TX bridge, WMI RX MAC filter, monitor RX descriptor/filter/ring changes, and lifecycle/cleanup changes.
+3. Obtain the Y700 kernel build outputs or a matching `Module.symvers` and compare the 584 CRC entries; do not infer ABI compatibility from the common 6.6.139 base.
+4. Keep all device testing read-only until a recovery/rollback plan is documented. No module load/unload, radio change, firmware modification, or flash was performed in this audit.
