@@ -24,7 +24,7 @@ export PATH="$CARGO_HOME/bin:$PATH"
 if [[ ! -d "$SRC/.git" ]]; then
   git clone "$UPSTREAM_REPO" "$SRC"
 fi
-git -C "$SRC" fetch --tags origin
+git -C "$SRC" fetch origin "$OMDROP_OWL_REF"
 git -C "$SRC" checkout --detach "$OMDROP_OWL_REF"
 git -C "$SRC" reset --hard "$OMDROP_OWL_REF"
 git -C "$SRC" clean -fd
