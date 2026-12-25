@@ -136,3 +136,7 @@ The first CI execution reached the patch stage and exposed a mixed-base issue in
 - All four pinned reference patches applied and the Rust release build completed for aarch64-unknown-linux-musl.
 - Uploaded artifact: awdl-userspace-aarch64-musl, artifact ID 17832941397, 10,016,987 bytes; ZIP SHA-256 1aee2aa0d930407639787e9770fab68da8836078ec6d20dfd11188c0eb692dd9. Retention through 2027-01-08.
 - Artifact contains three executable outputs (owly, owlyd, omdrop-owl) and SHA256SUMS. This is a successful Linux ARM64 musl userspace build, not an Android APK and not yet verified on the Y700. No radio driver, kernel, firmware, or device state was changed.
+
+
+### Android runtime smoke-test gate — 2026-12-25
+A non-mutating device smoke test is prepared at scripts/smoke_test_android_userspace.sh with instructions in docs/ANDROID_USERSPACE_SMOKE_TEST.md. It checks ARM64 architecture, validates the three artifact binaries against SHA256SUMS, and invokes only owly/standalone/owlyd help paths. It does not start radio services or alter interfaces/routes/channels. The script passed host-side POSIX shell syntax validation; it has not yet been executed on TB322FC. APK integration remains gated on this Android execution result and on the separate Qualcomm radio backend/source-ABI work.
