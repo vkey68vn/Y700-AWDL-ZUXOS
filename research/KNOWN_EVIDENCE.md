@@ -107,3 +107,12 @@ The primary Android AWDL reference handoff reports a hardware-verified Razr 60 U
 ## Android source availability check — 2026-12-25
 
 Inspected the public TB322FC kernel repository h0cheung/tb322fc-linux-kernel (default branch v7.2.8-elden; branches include v7.2-elden and v7.2.8-elden) and the ArmadaOS-Freedom TB322FC kernel integration. These are Linux 7.2.x mainline-derived kernel/board-source projects. The ArmadaOS published out-of-tree kernel directories inspected contain ALS bridge and AW882xx sources, not qcacld-3.0 or qca-wifi-host-cmn. They are useful for board DTS and Linux bring-up, but are not the Android vendor WLAN source base needed to rebuild ZUXOS qca_cld3_peach_v2. A public LKML discussion by a TB322FC bring-up researcher states no public downstream tree covering the board was known at that time. Do not treat this as proof that no private or later source release exists. Current Android WLAN source revision remains a blocker.
+
+
+## Deeper stock-module capability baseline — 2026-12-25
+
+The uploaded active `qca_cld3_peach_v2.ko` ELF symbol table contains stock Qualcomm monitor-mode control/lifecycle, monitor RX/TX ring configuration, management TX/RX, vendor Action-frame/OUI, NAN, and NDI datapath/concurrency code. Representative names include `dp_vdev_set_monitor_mode_buf_rings_tx_2_0`, `dp_vdev_set_monitor_mode_rings`, `wma_mgmt_unified_cmd_send`, `send_mgmt_cmd_tlv`, `hdd_sendactionframe`, `action_oui_send`, `os_if_nan_process_ndi_create`, and `wma_add_sta_ndi_mode`. This suggests the AWDL port can investigate extending existing Qualcomm paths rather than implementing every radio primitive from zero.
+
+Important limits: NAN/NDI is not AWDL; symbol presence does not prove monitor-vdev TX radiates, arbitrary AWDL Vendor Action/QoS Data TX/RX, required concurrent vdev combinations, off-channel scheduling, or STA coexistence. The symbols are largely internal/local implementation details, not a userspace API. No AWDL-specific symbol namespace was identified in the filtered names, but source comparison is needed before concluding any patch is absent.
+
+The module's vermagic is `6.6.139-android15-8-maybe-dirty-4k`; the reported running kernel string is `6.6.139-android15-8-g5d4cdf2ffe45-ab16023396-4k`. These share the base kernel/Android/4k tuple but have different local-version suffixes; do not call them exact string matches. The uploaded binary SHA-256 does match the live module hash recorded in the device report. Detailed analysis: `research/ZUXOS_LIVE_WLAN_IDENTITY.md`.
