@@ -74,3 +74,51 @@ It still does **not** mean the reference patch is binary-compatible or directly 
 - Read-only live identity report received and interpreted.
 - Driver/PCI/firmware identity recorded from user-supplied report.
 - No module binary was loaded by this project, no build was performed, and no AWDL or iPhone test was run.
+
+
+## Exact active module binary audit — 2026-12-25
+
+The user uploaded qca_cld3_peach_v2.ko to the repository root on main in commit cdbff47093d6845ccf9d22614ebbd1e4e94554de. The file was fetched read-only and parsed as ELF64 little-endian, AArch64, relocatable object.
+
+### Binary identity
+- File size: 20,170,464 bytes.
+- GitHub blob SHA: d63c6f64af67f3f5158e53e9c466169444218215.
+- Independently calculated file SHA-256: 0e41574c4135da55b65fe780f7303392575373f99a23f5ce918cef3e6f39fc9f.
+- This exactly matches the SHA-256 recorded by the live KernelSU report for /vendor_dlkm/lib/modules/qca_cld3_peach_v2.ko. The uploaded file is byte-identical to the active module reported by the device.
+
+### ELF metadata
+- ELF class/data: ELF64, little-endian; machine: AArch64 (183); type: ET_REL.
+- .modinfo name: qca_cld3_peach_v2.
+- License: Dual BSD/GPL; author: Qualcomm Atheros, Inc.; description: WLAN HOST DEVICE DRIVER.
+- vermagic=6.6.139-android15-8-maybe-dirty-4k SMP preempt mod_unload modversions aarch64.
+- Dependencies include cfg80211, cnss_prealloc, qcom_iommu_util, ipam, sched-walt, qcom_va_minidump, cnss_nl, cnss_utils, cnss2, rproc_qcom_common, and qmi_helpers.
+- No srcversion entry was present in the parsed .modinfo strings. No exact source commit/tag or QWLAN_VERSIONSTR was established by this pass.
+- The ELF contains 584 entries in __versions (module version CRC table).
+- Debug/source path strings identify Qualcomm vendor/qcom/opensource/wlan/qcacld-3.0 source paths.
+
+### AWDL-relevant symbol evidence
+The symbol table includes monitor and management-path-related names, among them:
+- __wlan_hdd_cfg80211_get_monitor_mode
+- dp_monitor_vdev_timer_start
+- nbuf_tx_mgmt
+- send_mgmt_cmd_tlv
+- cfg80211_rx_mgmt_ext
+- cfg80211_mgmt_tx_status_ext
+- tgt_mgmt_txrx_rx_frame_handler
+
+These establish that this build contains monitor-mode and management-frame plumbing. They do not prove that a monitor vdev can transmit arbitrary raw AWDL Action/QoS Data frames, receive AWDL traffic, schedule off-channel operation, or coexist with STA. Symbol presence is not a runtime capability test.
+
+### Compatibility assessment
+- The module's vermagic kernel release matches the reported Y700 kernel release family exactly (6.6.139-android15-8), and its SHA-256 is identical to the active installed module.
+- This resolves the prior request to identify the live module's vermagic and proves the uploaded binary is the device's active binary.
+- It does not establish that the reference patch can be applied to the unavailable ZUXOS qcacld/qca-wifi-host-cmn source tree. The 584 CRC values have not yet been compared against the reference's 1,209-entry ABI gate or a Y700 Module.symvers/kernel build output.
+- Do not replace, reload, or patch this module based only on this ELF inspection. No module was loaded/unloaded and no radio state was changed.
+
+### Validation performed
+- Fetched the binary from GitHub using the repository connector.
+- Decoded and parsed the complete ELF section table, .modinfo, symbol table, and __versions section in memory.
+- Calculated SHA-256 over all decoded bytes and matched it exactly to the user-supplied live-device hash.
+- No binary was executed; no device-side action or AWDL/iPhone test was performed.
+
+### Next action
+Locate the exact ZUXOS qcacld/qca-wifi-host-cmn source and build configuration, or obtain a trusted matching Module.symvers/kernel build output. Then compare reference patch prerequisites and ABI CRCs. Separately, plan a controlled, read-only capability test for monitor RX/TX and STA coexistence only after a safe recovery/rollback design exists.
