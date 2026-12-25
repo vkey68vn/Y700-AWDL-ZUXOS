@@ -117,4 +117,5 @@ done
 section "END"
 echo "Read-only identity collection complete." >> "$OUT"
 echo "No interface, channel, module, firmware, or partition state was changed." >> "$OUT"
+chmod 644 "$OUT" 2>/dev/null
 echo "Saved: $OUT"
