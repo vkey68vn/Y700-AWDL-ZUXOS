@@ -66,3 +66,10 @@ This section supersedes earlier statements above that the active module's vermag
 - Monitor/management plumbing symbols are present, including __wlan_hdd_cfg80211_get_monitor_mode, dp_monitor_vdev_timer_start, nbuf_tx_mgmt, send_mgmt_cmd_tlv, and cfg80211_rx_mgmt_ext. These do not prove arbitrary AWDL Action/QoS Data TX/RX or STA coexistence.
 - No srcversion entry, exact QWLAN_VERSIONSTR, matching source tag, build config, or Y700 Module.symvers has been established.
 - The next gate remains obtaining the matching Android Qualcomm WLAN source/build outputs and comparing the 584 CRC entries and patch prerequisites. Do not replace/reload the stock module or mutate radio state based on static ELF inspection.
+
+
+## Updated next steps after exact module symbol audit — 2026-12-25
+
+The uploaded active WLAN module contains pre-existing Qualcomm monitor-mode lifecycle and RX/TX ring plumbing, management TX/RX, vendor Action-frame/OUI handling, and NAN/NDI data-path/concurrency functions. Treat these as reusable implementation surfaces, not proof that AWDL is already supported. NAN/NDI is a different protocol from AWDL. The next source diff should focus on the exact additions in the Android AWDL reference: concurrent NDI + monitor vdev policy/lifecycle, raw AWDL Action/QoS Data TX bridge, WMI RX MAC filtering, monitor RX descriptor/filter/ring integration, and STA coexistence/cleanup.
+
+The uploaded module vermagic local-version suffix (`-maybe-dirty`) differs from the live kernel release suffix (`-g5d4cdf2ffe45-ab16023396`), despite sharing the 6.6.139 Android 15 4k base. The binary SHA-256 matches the live module report, but this does not establish compatibility with a separately built module. Obtain exact kernel build outputs / Module.symvers and source revision before patch/build decisions. No radio mutation or module replacement is authorized by this audit.
