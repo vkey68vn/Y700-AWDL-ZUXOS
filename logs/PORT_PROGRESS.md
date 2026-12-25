@@ -242,3 +242,51 @@ Use the user's one-time read-only KernelSU report to identify the exact active Z
 
 ### Next action
 Inspect the primary reference repository's exact source commits and patch prerequisites; locate matching Lenovo/ZUXOS kernel/vendor source or package metadata; derive a source-level compatibility matrix and patch plan. Do not use the reference prebuilt module or run radio mutations. `main` remains untouched.
+
+
+## 2026-12-25 — Reference patch deep review and Android source availability
+
+### Objective
+Assess the primary SM8750 AWDL reference patch at integration level and find a public TB322FC kernel source suitable for matching the active ZUXOS Qualcomm WLAN module.
+
+### Work performed
+- Re-read project rules and the current porting journal before edits.
+- Fetched the primary reference HANDOFF and patches 0001/0002, plus its latest main commit metadata.
+- Confirmed the reference handoff's stock driver version 5.2.1.114E and tested kernel 6.6.46; it reports concurrent STA/AWDL and native iPhone AirDrop with bidirectional SHA-256 verification on a Razr 60 Ultra.
+- Identified cross-layer patch requirements: HDD NDI/monitor vdev lifecycle, WMA TX bridge and WMI RX MAC filter, P2P event handling, DP monitor ring/filter offsets, netdevice synchronization/cleanup, and a separate owly standalone userspace engine.
+- Recorded reference ABI gates: vendor config fragments, structure-size assertions, and 1,209 module-version CRCs. This reinforces that the Y700 kernel 6.6.139 cannot safely use the reference prebuilt module.
+- Inspected the reference latest commit a2a898905e11b5d811f03465188704fbf7c881a6; its channel-6 default change is specific to the reference's cross-band DBS/EAPOL issue and is not applied to Y700.
+- Inspected public h0cheung/tb322fc-linux-kernel branches and ArmadaOS-Freedom TB322FC kernel package/source directories. These expose mainline-derived Linux 7.2.x kernel/board sources but no qcacld-3.0 or qca-wifi-host-cmn Android vendor source.
+- Recorded a public LKML statement that no TB322FC downstream source tree was known to the researcher at that time; this is not proof no later/private release exists.
+- Updated research audit, known evidence, port plan, and this journal.
+
+### Files changed
+- Updated research/ANDROID_QUALCOMM_AWDL_REFERENCE_AUDIT.md.
+- Updated research/KNOWN_EVIDENCE.md.
+- Updated docs/PORTING_PLAN.md.
+- Updated this journal.
+
+### Git record
+- Repository: vkey68vn/Y700-AWDL-ZUXOS
+- Branch: port/awdl-android
+- Reference patch audit commit: d6f6f08ffc9518c341ec9f30514de6cbeff381a1
+- Source availability evidence commit: 88429ac9be6ec2403d72c008f8f2bed20d8aea3f
+- Port plan blocker update commit: pending
+- Journal update commit: pending
+
+### Checks actually performed
+- Reviewed reference handoff, patches 0001/0002, and latest upstream commit metadata.
+- Inspected public TB322FC kernel repo metadata/branches and ArmadaOS kernel package/out-of-tree source listings.
+- No source was built or patched; no Y700 module/radio operation was attempted.
+- No device firmware, kernel, or partition was modified.
+- No native AirDrop/iPhone test was run on Y700.
+
+### Findings / blockers / unknowns
+- Y700 has an exact PCI ID and active module-family match with the reference (17cb:110e / qca_cld3_peach_v2) and matching peach firmware family.
+- Reference source is a strong candidate, but its kernel/driver ABI is not portable as a prebuilt to Y700 6.6.139.
+- The public TB322FC mainline-derived kernel tree does not include the proprietary Android qcacld WLAN stack required for a direct source rebuild.
+- Current Y700 module vermagic, srcversion, QWLAN_VERSIONSTR, KMI CRC set, exact source tag and source base remain unknown.
+- Monitor RX/TX, AWDL Action/QoS frame TX, NDI concurrency, channel scheduling, and STA coexistence remain untested on Y700.
+
+### Next action
+Search for an exact Android vendor WLAN source package or matching qcacld source release for the active ZUXOS build. If none is publicly available, the next practical route is to extract only read-only module metadata and compare the installed module's exported symbols/strings against reference source artifacts, then determine whether a clean rebuild is possible. Do not flash, replace firmware, unload/reload stock WLAN, or mutate radio state. main remains untouched.
