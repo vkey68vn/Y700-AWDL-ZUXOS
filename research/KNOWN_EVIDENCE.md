@@ -32,6 +32,15 @@ Linux ath12k discussion for WCN7851/QCN9274 reported monitor-mode operation as u
 - Reference: https://lists.infradead.org/pipermail/ath12k/2024-August/003581.html
 - Reference: https://lists.infradead.org/pipermail/ath12k/2025-April/006768.html
 
+## TB322FC physical-device audit — 2026-12-25
+An unprivileged Termux collection on Android 17 / kernel `6.6.139-android15-8-g5d4cdf2ffe45-ab16023396-4k` completed and saved its report. The observations and limitations are recorded in `research/DEVICE_WIFI_AUDIT_2026-12-25.md`.
+- `wificond` is running.
+- Qualcomm-related boot/property signals exist (`ro.boot.vendor.qspa.wlan=enabled`, `sys.qca1530=detect`), and several vendor Wi-Fi configuration directories are present. These do not identify the active chipset by themselves.
+- Firmware mount properties identify `vendor.firmware_mnt` as block device `sde6`; the collector's assumed `/vendor/firmware` path is absent.
+- Termux could not bind Netlink, inspect `/proc/modules`, or dump WifiService; `iw` is not installed. WLAN sysfs details were not exposed in this pass.
+- This initial audit does not prove monitor mode, injection, action-frame TX/RX, channel scheduling, or concurrency either way.
+- A device Wi-Fi MAC observed in the raw report is intentionally omitted from repository documentation.
+
 ## Device target
 - Lenovo Legion Y700 Gen 4
 - Model: TB322FC
@@ -39,7 +48,7 @@ Linux ath12k discussion for WCN7851/QCN9274 reported monitor-mode operation as u
 - A previously supplied firmware identifier: TB322_ZUXOS_1.5.10.259
 
 ## Explicit unknowns
-- Exact Wi-Fi driver/firmware interface exposed by the current ZUXOS build.
+- Exact active Wi-Fi chipset, driver, firmware image/version, and Android HAL/vendor interface on the current ZUXOS build.
 - Whether the driver permits the management/action-frame TX/RX and channel scheduling behavior AWDL requires.
 - Whether BLE discovery and AirDrop session/authentication can be implemented compatibly on Android.
 - Whether a kernel/vendor change is necessary.
