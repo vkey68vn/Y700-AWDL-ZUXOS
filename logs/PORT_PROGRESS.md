@@ -108,3 +108,51 @@ Use the already shared board-specific source tree to establish hardware identity
 
 ### Next action
 Inspect the Android ZUXOS vendor source/configuration and firmware package for WCN7851 driver binding, firmware naming, and exposed control paths. Only if source/package evidence cannot establish runtime binding should we ask for a narrow read-only KernelSU probe. No more broad unprivileged Termux collection is needed. No radio mutation, module loading, flashing, or partition changes.
+
+
+## 2026-12-25 — Android Qualcomm AWDL reference audit
+
+### Objective
+Find a proven Android AWDL implementation on the same SM8750 / Qualcomm `peach_v2` WLAN family and determine whether its architecture can be adapted to TB322FC ZUXOS.
+
+### Work performed
+- Re-read `AGENTS.md`, `logs/PORT_PROGRESS.md`, `docs/PORTING_PLAN.md`, `research/KNOWN_EVIDENCE.md`, and the upstream TB322FC source audit before editing.
+- Inspected `Th0rgal/qualcomm-airdrop` README, AWDL specification, handoff, and its SM8750 `qcacld-3.0` / `qca-wifi-host-cmn` patch series.
+- Recorded the reported Motorola Razr 60 Ultra SM8750 test results: concurrent normal Wi-Fi and AWDL, native AirDrop with iPhone Air and iPhone 13 mini, bidirectional transfer, and matching SHA-256 receipt. These are upstream claims, not Y700 test results.
+- Extracted the architecture: concurrent NDI + radiotap monitor vdevs, WMI hardware RX MAC filter, raw AWDL Action/QoS Data TX bridge, monitor/STA datapath coexistence, and userspace AWDL engine.
+- Cross-checked `cyan-lamp/OPAirDrop` and `spiral009/aviumui-wlan-tools`; found conflicting reports about peach-family chipset naming and monitor-vdev TX behavior.
+- Searched the user's Library. `01_properties.txt` (2026-12-22) describes an OPlus/OnePlus software environment with TB322FC attestation and a property pointing to `/vendor/lib/modules/qca_cld3_wlan.ko`. `contents.xml` lists a `wlan_gng` package and `peach` firmware assets. Neither proves the active WLAN module/firmware on current ZUXOS.
+- Updated the port plan, known evidence, upstream source audit, and added a dedicated Android Qualcomm reference audit.
+
+### Files added/changed
+- Added `research/ANDROID_QUALCOMM_AWDL_REFERENCE_AUDIT.md`.
+- Updated `docs/PORTING_PLAN.md`.
+- Updated `research/KNOWN_EVIDENCE.md`.
+- Updated `research/UPSTREAM_TB322FC_WIFI_AWDL_SOURCE_AUDIT.md`.
+- Updated this journal.
+
+### Git record
+- Repository: `vkey68vn/Y700-AWDL-ZUXOS`
+- Branch: `port/awdl-android`
+- Reference audit commit: `f4b699f78ba8ea4cb2093dba8a3d133e3792e6fe`
+- Port plan commit: `30cc903b97304cf0102799fa17a02aefc6545802`
+- Known evidence commit: `4b5a83722d498ab27bf93f4834b607a978ea661e`
+- Upstream source audit caveat commit: `54ecee3fd0348795926ba74806fb5efc4c9a0cbe`
+- Journal commit: pending at time of writing.
+
+### Checks actually performed
+- Inspected upstream GitHub documentation and patch source for the same SM8750 / `peach_v2` family.
+- Searched and read saved Library evidence from the prior Android environment and firmware manifest.
+- No code was copied or compiled.
+- No Y700 module was loaded/unloaded; no radio mode/channel changed; no firmware or partition modified.
+- No physical Y700 AWDL or iPhone AirDrop test was run.
+
+### Findings / blockers / unknowns
+- A strong same-SoC Android AirDrop implementation reference exists; it is materially more useful than trying to port the macOS driver directly.
+- The upstream reference's kernel (6.6.46) does not match the user's recorded ZUXOS kernel (6.6.139); no prebuilt module can be assumed compatible.
+- Another SM8750 `peach_v2` project reports monitor capture but no radiated monitor TX and warns that `rmmod` can hang. Driver/firmware build differences are decisive.
+- Chipset naming WCN7851 vs WCN7861 is inconsistent across the available `peach_v2` sources. The live PCI ID and active driver/firmware tuple must decide.
+- The saved Library properties snapshot is an OPlus/OnePlus environment, not the current ZUXOS runtime.
+
+### Next action
+Resolve the active WLAN module, version, PCI ID/modalias, firmware identity, and source/ABI for the current ZUXOS installation using source/package inspection first. If unavailable, prepare one narrowly scoped read-only KernelSU inventory. Do not unload/load modules, change monitor mode/channel, replace firmware, flash, or modify partitions.
