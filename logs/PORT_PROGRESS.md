@@ -271,8 +271,8 @@ Assess the primary SM8750 AWDL reference patch at integration level and find a p
 - Branch: port/awdl-android
 - Reference patch audit commit: d6f6f08ffc9518c341ec9f30514de6cbeff381a1
 - Source availability evidence commit: 88429ac9be6ec2403d72c008f8f2bed20d8aea3f
-- Port plan blocker update commit: pending
-- Journal update commit: pending
+- Port plan blocker update commit: e933b8368d79f43795b15e59775dc43e2bf5d1c5
+- Journal update commit: this commit
 
 ### Checks actually performed
 - Reviewed reference handoff, patches 0001/0002, and latest upstream commit metadata.
