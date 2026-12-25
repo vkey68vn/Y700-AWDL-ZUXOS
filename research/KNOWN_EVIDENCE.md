@@ -1,16 +1,15 @@
 # Known evidence and limitations
 
-## Upstream macOS project
+## Upstream TB322FC source audit
 Reference project: https://github.com/chenyuhao0628/legion-y700-gen4-macos
+Inspected source tree: `main` at `4cd76d7f7f50146ddaf317ee4fb829fd38d91809`.
+Detailed analysis: `research/UPSTREAM_TB322FC_WIFI_AWDL_SOURCE_AUDIT.md`.
 
-Relevant upstream material reviewed:
-- `patches/v0.15.0-elden/06-wifi-bt-usb-dp-gpu.patch`
-- `config/roadmap.toml`
-- `config/experiments.jsonl`
+The board-specific source identifies TB322FC / elden / SM8750P with **Qualcomm WCN7851 Wi-Fi 6** and WCN7861 Bluetooth 6. The upstream Wi-Fi profile descriptions, board metadata, firmware pins, and driver patch corroborate this. The Android audit's several vendor config directory names do not override this stronger board-specific identification.
 
-The upstream project documents WCN7851 Wi-Fi 6 / WCN7861 Bluetooth 6 bring-up for the TB322FC hardware family. Its macOS driver and firmware work is not an Android driver interface and cannot be transplanted directly into ZUXOS. The patch includes platform-specific Bluetooth, firmware, and Wi-Fi implementation changes; it is reference evidence, not an Android-ready patch.
+The upstream project pins the firmware asset family `amss20.bin`, `phy_ucode20.elf`, `aux_ucode20.elf`, board data, regulatory data, and QDSS by hashes/sizes, but does not ship proprietary firmware payloads. It has a board-specific UniXNU/macOS Wi-Fi driver with WMI/HTT, PCIe/DMA/SMMU datapath, ring handling, and AWDL-aware power/poll behavior. These are platform-specific driver mechanisms and are not directly reusable in Android.
 
-Previously reported upstream experiment evidence indicates bidirectional AWDL with a Mac host. This is not evidence of iPhone-to-Android AirDrop compatibility. The upstream AirDrop roadmap item was still in progress, with byte-for-byte transfer verification remaining an acceptance requirement.
+The upstream experiment ledger records `awdl0` active, a WCN7851 5 GHz association, and bidirectional native AirDrop with a **host Mac** (experiment #58). This is strong evidence that the target hardware can support AWDL in that macOS driver environment. It does not prove Android support or native iPhone-to-Android AirDrop compatibility.
 
 ## OWL candidate audit
 Repository: https://github.com/seemoo-lab/owl
@@ -19,9 +18,9 @@ Repository: https://github.com/seemoo-lab/owl
 - License: GNU GPL-3.0.
 - Radio requirements: active monitor mode and frame injection; Linux integration uses Netlink, with libpcap, libev, and libnl dependencies.
 - Major limitation: OWL's README says it does not support concurrent connection to an access point; the Wi-Fi interface is exclusively used for AWDL.
-- Architecture: AWDL protocol core is under `src/`; platform-dependent radio I/O and networking are in `daemon/io.c` and `daemon/netutils.c`.
+- Architecture: AWDL protocol core is under `src/`; platform-dependent radio I/O and network integration are in `daemon/io.c` and `daemon/netutils.c`.
 - Implication: do not copy/build the complete Linux daemon unchanged on Android. Treat the protocol core as a candidate for a controlled port, and design a new Android radio/network adapter only after proving the ZUXOS driver can provide the required frame and channel operations.
-- Licensing gate: any code copied or derived from OWL must comply with GPL-3.0. Keep it isolated and do not assume it can be combined into a differently licensed closed component.
+- Licensing gate: any code copied or derived from OWL must comply with GPL-3.0.
 
 ## Qualcomm Android WLAN API evidence
 Android's upstream Qualcomm vendor header documents `QCA_NL80211_VENDOR_SUBCMD_SET_MONITOR_MODE`. Its described purpose is to forward configured TX/RX frame categories from the client interface to an active monitor interface for packet capture. The same documentation explicitly leaves actual frame forwarding dependent on the WLAN driver/firmware/hardware design. This is not proof of raw frame injection, arbitrary AWDL action-frame transmission, or AWDL channel scheduling.
@@ -41,16 +40,11 @@ An unprivileged Termux collection on Android 17 / kernel `6.6.139-android15-8-g5
 - This initial audit does not prove monitor mode, injection, action-frame TX/RX, channel scheduling, or concurrency either way.
 - A device Wi-Fi MAC observed in the raw report is intentionally omitted from repository documentation.
 
-## Device target
-- Lenovo Legion Y700 Gen 4
-- Model: TB322FC
-- OS target: ZUXOS / Android
-- A previously supplied firmware identifier: TB322_ZUXOS_1.5.10.259
-
-## Explicit unknowns
-- Exact active Wi-Fi chipset, driver, firmware image/version, and Android HAL/vendor interface on the current ZUXOS build.
-- Whether the driver permits the management/action-frame TX/RX and channel scheduling behavior AWDL requires.
-- Whether BLE discovery and AirDrop session/authentication can be implemented compatibly on Android.
-- Whether a kernel/vendor change is necessary.
+## Device target and current unknowns
+- Lenovo Legion Y700 Gen 4, model TB322FC / elden, SM8750P.
+- Board-source Wi-Fi baseline: Qualcomm WCN7851; Bluetooth companion: WCN7861.
+- OS target: ZUXOS / Android 17; reported kernel `6.6.139-android15-8-g5d4cdf2ffe45-ab16023396-4k`.
+- A previously supplied firmware identifier: `TB322_ZUXOS_1.5.10.259`.
+- Still unknown: exact active Android WLAN driver binding, loaded firmware image/version, Android HAL/vendor API exposure, arbitrary management/action-frame TX/RX, channel scheduling, and AP+AWDL concurrency.
 
 No claim of working Android AWDL or iPhone AirDrop interoperability is made at this stage.
