@@ -575,3 +575,44 @@ Resolve the first real CI patch-application failure without dropping Android sta
 ### Findings / blockers / next action
 - Root cause of the patch failure is now isolated to using an OWL source revision newer than the patch series' expected file states; no patch hunk has been discarded or weakened.
 - Next: allow the push-triggered Actions run to execute against the corrected source pin. If all four patches apply, continue to the first ARM64 musl compile and fix any genuine compile errors. Do not claim a binary exists until the artifact upload succeeds.
+
+
+## 2026-12-25 — First successful AWDL userspace ARM64 build
+
+### Objective
+Run the corrected pinned OWL source and reference patch series through GitHub Actions and retain reproducible build outputs.
+
+### Work performed
+- Observed workflow run 51746149036 on branch port/awdl-android, commit 61a2c1c8ef7e15e46af32810a25ed2e0d928313c.
+- Confirmed GitHub runner setup, checkout and Clang/LLVM/LLD installation succeeded.
+- Confirmed the four reference patches applied successfully against OWL source commit 658980a647696bdc45ac92e106f83fd9234517fe.
+- Confirmed Rust release compilation completed for target aarch64-unknown-linux-musl. The three executable outputs were owly, owlyd and omdrop-owl.
+- Confirmed Actions artifact upload succeeded, including SHA256SUMS.
+
+### Files changed
+- docs/PORTING_PLAN.md
+- This journal.
+- No binary was committed to the repository; build outputs remain in the Actions artifact.
+
+### Git record
+- Repository: vkey68vn/Y700-AWDL-ZUXOS
+- Branch: port/awdl-android; main untouched.
+- Successful build source commit: 61a2c1c8ef7e15e46af32810a25ed2e0d928313c.
+- Plan update commit follows this entry; journal update commit follows the plan.
+- OWL source: 658980a647696bdc45ac92e106f83fd9234517fe.
+- Reference patch source: a2a898905e11b5d811f03465188704fbf7c881a6.
+
+### Checks actually performed
+- GitHub Actions run conclusion: success.
+- Build step: success; Rust release build finished in 1m 15s.
+- Artifact upload step: success; 4 files uploaded.
+- Artifact name: awdl-userspace-aarch64-musl.
+- Artifact ID: 17832941397; size: 10,016,987 bytes; artifact ZIP SHA-256: 1aee2aa0d930407639787e9770fab68da8836078ec6d20dfd11188c0eb692dd9.
+- Artifact URL: https://github.com/vkey68vn/Y700-AWDL-ZUXOS/actions/runs/51746149036/artifacts/17832941397.
+- One non-fatal compiler warning remains: AIRDROP_PORT is unused after the multi-port standalone patch. The build still completed successfully.
+- No Android APK, on-device execution, radio-driver patch/build, frame injection, or native iPhone AirDrop test was performed.
+
+### Findings / blockers / next action
+- The pinned userspace source and all four patches now compile successfully into static ARM64 musl binaries.
+- This does not establish Android runtime compatibility, because the artifact targets aarch64-unknown-linux-musl rather than Android NDK/bionic; runtime test and packaging decision are still required.
+- Next: inspect the artifact's binary metadata/checksum manifest, then design the Android service/APK wrapper and test binaries in a safe, reversible way. The Qualcomm radio backend still requires exact ZUXOS source/ABI reconciliation; no module replacement or radio mutation is authorized.
