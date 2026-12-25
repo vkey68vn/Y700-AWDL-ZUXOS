@@ -97,3 +97,8 @@ The user's read-only KernelSU report from the installed ZUXOS 2.5.10.031 build (
 - This is a direct active driver-family/firmware-family match to the primary SM8750 Android AWDL reference, not merely a board-tree inference.
 
 Still unknown: module `vermagic`/source version, embedded `QWLAN_VERSIONSTR`, exact qcacld/qca-wifi-host-cmn source base and KMI, runtime monitor RX/TX, raw AWDL frame path, NDI concurrency, channel scheduling, and native iPhone compatibility. Do not treat the reference module or patch as drop-in for kernel 6.6.139.
+
+
+## Reference patch compatibility review — 2026-12-25
+
+The primary Android AWDL reference handoff reports a hardware-verified Razr 60 Ultra configuration using SM8750, PCI/module family 17cb:110e / qca_cld3_peach_v2, stock driver version 5.2.1.114E, and kernel 6.6.46. It reports concurrent 5 GHz STA + AWDL and native iPhone AirDrop with bidirectional SHA-256-verified transfer. Its patch set changes HDD, WMA, P2P, DP monitor filters/rings, netdevice lifecycle, and userspace owly standalone; the handoff enforces exact structure-size and module-version CRC parity. Current Y700 has the same PCI ID and module family but kernel 6.6.139 and unknown driver version/config CRC. This is a strong source-port match, not a binary ABI match. See research/ANDROID_QUALCOMM_AWDL_REFERENCE_AUDIT.md and research/ZUXOS_LIVE_WLAN_IDENTITY.md.
