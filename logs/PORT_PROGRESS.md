@@ -616,3 +616,14 @@ Run the corrected pinned OWL source and reference patch series through GitHub Ac
 - The pinned userspace source and all four patches now compile successfully into static ARM64 musl binaries.
 - This does not establish Android runtime compatibility, because the artifact targets aarch64-unknown-linux-musl rather than Android NDK/bionic; runtime test and packaging decision are still required.
 - Next: inspect the artifact's binary metadata/checksum manifest, then design the Android service/APK wrapper and test binaries in a safe, reversible way. The Qualcomm radio backend still requires exact ZUXOS source/ABI reconciliation; no module replacement or radio mutation is authorized.
+
+
+### Artifact integrity inspection — 2026-12-25
+- Downloaded Actions artifact 17832941397 into the working environment and inspected the ZIP contents.
+- Confirmed it contains exactly four files: SHA256SUMS, owly-aarch64-musl, owlyd-aarch64-musl and omdrop-owl-aarch64-musl.
+- `file` identifies all three executables as ELF 64-bit LSB ARM aarch64, statically linked.
+- Recomputed each executable SHA-256 and confirmed exact matches with the bundled SHA256SUMS:
+  - omdrop-owl-aarch64-musl: f7e678b2d64a10e76642c26b2d04246c26879393ea82e9c53052627ab3148845
+  - owly-aarch64-musl: 3e2449e1b502f27bbcb9b5c3391bc690a731c03418b13608b9fe89157e9aa5f5
+  - owlyd-aarch64-musl: 116e369909bee66439c60a7014158cd9bfabdb7b8deacaf5ef50e4191b9767de
+- No execution test was performed on Android. Static Linux-musl ELF metadata does not prove Android compatibility.
