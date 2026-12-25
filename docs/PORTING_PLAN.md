@@ -15,7 +15,8 @@
 - [x] Establish SM8750 / Qualcomm WLAN board-source baseline from the upstream TB322FC source tree; exact WCN7851/WCN7861 naming remains to be reconciled against the active PCI ID.
 - [x] Identify a same-SoC Android AWDL reference with reported real-iPhone interoperability: `Th0rgal/qualcomm-airdrop` on SM8750 / `peach_v2` family.
 - [x] Identify active Android WLAN binding and firmware family: PCI 17cb:110e, cnss_pci, qca_cld3_peach_v2, peach/amss20.bin (see research/ZUXOS_LIVE_WLAN_IDENTITY.md).
-- [ ] Locate the exact ZUXOS qcacld/qca-wifi-host-cmn/fw-api source revision; no public Lenovo downstream qcacld source was found in this pass.\n- [ ] Match the reference patch's source base, vendor config fragments, structure sizes, modversion CRCs, and kernel ABI/KMI to the current running kernel.
+- [ ] Locate the exact ZUXOS qcacld/qca-wifi-host-cmn/fw-api source revision; no public Lenovo downstream qcacld source was found in this pass.\n- [ ] Locate the exact qcacld/qca-wifi-host-cmn source revision and build configuration for the uploaded, byte-identical active ZUXOS module. The ELF confirms qcacld-3.0 source paths and 584 modversion CRC entries, but no source tag/Module.symvers is available yet.
+- [ ] Match the reference patch's source base, vendor config fragments, structure sizes, modversion CRCs, and kernel ABI/KMI to the current running kernel.
 - [ ] Map Android Wi-Fi HAL, vendor driver, firmware, and exposed nl80211/private interfaces.
 - [ ] Determine support for monitor RX, raw Action/QoS Data TX, NDI concurrency, hardware ACK filtering, channel scheduling, and normal STA coexistence.
 - [ ] Produce a capability matrix with Android-specific evidence and gaps.
